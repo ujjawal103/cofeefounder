@@ -4,6 +4,9 @@ import { submitReservation } from "../../services/reservationService.js";
 
 const getToday = () => new Date().toISOString().split("T")[0];
 
+const inputClass =
+  "w-full rounded-[var(--radius-sm)] border border-[var(--color-input-border)] bg-[var(--color-input-bg)] px-[0.9rem] py-[0.72rem] text-[0.92rem] text-[var(--color-text)] outline-none placeholder:text-[var(--color-text-muted)] [transition:border-color_var(--transition-fast),box-shadow_var(--transition-fast),background-color_var(--transition-theme)] focus:border-[var(--color-primary)] focus:[box-shadow:0_0_0_3px_var(--color-focus-ring)]";
+
 export default function BookingForm({
   type = "table",
   timeSlots = [],
@@ -49,29 +52,35 @@ export default function BookingForm({
 
   if (confirmation) {
     return (
-      <div className="vc-booking-confirmed" role="status">
-        <p className="fd-eyebrow">
-          <span className="fd-eyebrow-num">OK</span>
-          <span className="fd-eyebrow-rule" aria-hidden="true" />
+      <div className="flex flex-col gap-4 py-4" role="status">
+        <p className="m-0 flex items-center gap-3 text-[0.78rem] font-semibold uppercase tracking-[0.3em] text-[var(--color-primary)]">
+          <span className="tabular-nums opacity-[0.76]">OK</span>
+          <span
+            className="inline-block h-px w-7 bg-[var(--color-primary-border)]"
+            aria-hidden="true"
+          />
           <span>{type === "vip" ? "VIP Request Logged" : "Table Reserved"}</span>
         </p>
-        <h2 className="vc-confirm-title">
-          Reference <span className="fd-keyword">{confirmation.referenceId}</span>
+        <h2 className="m-0 font-serif text-[2.3rem] font-light text-[var(--color-text-strong)]">
+          Reference{" "}
+          <span className="font-normal italic text-[var(--color-primary)]">
+            {confirmation.referenceId}
+          </span>
         </h2>
-        <p className="vc-confirm-copy">
+        <p className="m-0 text-[0.96rem] leading-[1.65] text-[var(--color-text-secondary)]">
           Thank you, <strong>{confirmation.name}</strong>. We have reserved{" "}
           <strong>
             {confirmation.guests} {confirmation.guests === 1 ? "guest" : "guests"}
           </strong>{" "}
           on <strong>{confirmation.date}</strong> at <strong>{confirmation.time}</strong>.
         </p>
-        <p className="vc-confirm-note">
+        <p className="mb-3 mt-0 text-[0.78rem] text-[var(--color-text-muted)]">
           Demo mode: connected to mock service (`src/services/reservationService.js`).
         </p>
         <button
           type="button"
-          className="fd-bracket-btn"
           onClick={() => setConfirmation(null)}
+          className="inline-flex items-center justify-center self-start border border-[var(--color-primary)] bg-[var(--color-btn-bg)] px-8 py-4 text-[0.75rem] font-semibold uppercase tracking-[0.18em] text-[var(--color-primary)] backdrop-blur-[6px] [transition:background-color_0.3s_ease,color_0.3s_ease,border-color_0.3s_ease] hover:border-[var(--color-btn-hover-bg)] hover:bg-[var(--color-btn-hover-bg)] hover:text-[var(--color-btn-hover-text)]"
         >
           [ Make Another Booking ]
         </button>
@@ -80,30 +89,36 @@ export default function BookingForm({
   }
 
   return (
-    <form className="vc-booking-form" onSubmit={handleSubmit} noValidate>
-      <div className="vc-form-row">
-        <div className="vc-field">
-          <label htmlFor={`${type}-name`} className="vc-field-label">
+    <form className="flex flex-col gap-5" onSubmit={handleSubmit} noValidate>
+      <div className="grid grid-cols-1 gap-[1.15rem] min-[600px]:grid-cols-2">
+        <div className="flex flex-col gap-[0.4rem]">
+          <label
+            htmlFor={`${type}-name`}
+            className="text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-[var(--color-text-muted)]"
+          >
             Full Name
           </label>
           <input
             id={`${type}-name`}
             type="text"
-            className="vc-input"
+            className={inputClass}
             placeholder="Your full name"
             value={form.name}
             onChange={(e) => update("name", e.target.value)}
             required
           />
         </div>
-        <div className="vc-field">
-          <label htmlFor={`${type}-phone`} className="vc-field-label">
+        <div className="flex flex-col gap-[0.4rem]">
+          <label
+            htmlFor={`${type}-phone`}
+            className="text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-[var(--color-text-muted)]"
+          >
             Phone
           </label>
           <input
             id={`${type}-phone`}
             type="tel"
-            className="vc-input"
+            className={inputClass}
             placeholder="+91 98765 43210"
             value={form.phone}
             onChange={(e) => update("phone", e.target.value)}
@@ -112,14 +127,17 @@ export default function BookingForm({
         </div>
       </div>
 
-      <div className="vc-field">
-        <label htmlFor={`${type}-email`} className="vc-field-label">
+      <div className="flex flex-col gap-[0.4rem]">
+        <label
+          htmlFor={`${type}-email`}
+          className="text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-[var(--color-text-muted)]"
+        >
           Email Address
         </label>
         <input
           id={`${type}-email`}
           type="email"
-          className="vc-input"
+          className={inputClass}
           placeholder="you@example.com"
           value={form.email}
           onChange={(e) => update("email", e.target.value)}
@@ -127,29 +145,35 @@ export default function BookingForm({
         />
       </div>
 
-      <div className="vc-form-row">
-        <div className="vc-field">
-          <label htmlFor={`${type}-date`} className="vc-field-label vc-label-icon">
-            <CalendarDays size={13} strokeWidth={1.7} aria-hidden="true" />
+      <div className="grid grid-cols-1 gap-[1.15rem] min-[600px]:grid-cols-2">
+        <div className="flex flex-col gap-[0.4rem]">
+          <label
+            htmlFor={`${type}-date`}
+            className="inline-flex items-center gap-[0.4rem] text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-[var(--color-text-muted)]"
+          >
+            <CalendarDays size={13} strokeWidth={1.7} className="text-[var(--color-primary)]" aria-hidden="true" />
             <span>Preferred Date</span>
           </label>
           <input
             id={`${type}-date`}
             type="date"
-            className="vc-input"
+            className={inputClass}
             min={getToday()}
             value={form.date}
             onChange={(e) => update("date", e.target.value)}
           />
         </div>
-        <div className="vc-field">
-          <label htmlFor={`${type}-guests`} className="vc-field-label vc-label-icon">
-            <Users size={13} strokeWidth={1.7} aria-hidden="true" />
+        <div className="flex flex-col gap-[0.4rem]">
+          <label
+            htmlFor={`${type}-guests`}
+            className="inline-flex items-center gap-[0.4rem] text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-[var(--color-text-muted)]"
+          >
+            <Users size={13} strokeWidth={1.7} className="text-[var(--color-primary)]" aria-hidden="true" />
             <span>Guests</span>
           </label>
           <select
             id={`${type}-guests`}
-            className="vc-input"
+            className={inputClass}
             value={form.guests}
             onChange={(e) => update("guests", Number(e.target.value))}
           >
@@ -165,35 +189,45 @@ export default function BookingForm({
         </div>
       </div>
 
-      <div className="vc-field">
-        <span className="vc-field-label vc-label-icon">
-          <Clock size={13} strokeWidth={1.7} aria-hidden="true" />
+      <div className="flex flex-col gap-[0.4rem]">
+        <span className="inline-flex items-center gap-[0.4rem] text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-[var(--color-text-muted)]">
+          <Clock size={13} strokeWidth={1.7} className="text-[var(--color-primary)]" aria-hidden="true" />
           <span>Preferred Time</span>
         </span>
-        <div className="vc-slot-grid" role="radiogroup" aria-label="Time slots">
-          {timeSlots.map((slot) => (
-            <button
-              key={slot}
-              type="button"
-              role="radio"
-              aria-checked={form.time === slot}
-              className={`vc-slot-btn ${form.time === slot ? "is-active" : ""}`}
-              onClick={() => update("time", slot)}
-            >
-              {slot}
-            </button>
-          ))}
+        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Time slots">
+          {timeSlots.map((slot) => {
+            const active = form.time === slot;
+            return (
+              <button
+                key={slot}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                onClick={() => update("time", slot)}
+                className={`rounded-[var(--radius-pill)] border px-[0.9rem] py-2 text-[0.74rem] font-semibold tracking-[0.08em] [transition:border-color_var(--transition-fast),color_var(--transition-fast),background-color_var(--transition-fast)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] ${
+                  active
+                    ? "border-[var(--color-primary)] bg-[var(--color-primary)] text-[var(--color-primary-contrast)] hover:text-[var(--color-primary-contrast)]"
+                    : "border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-secondary)]"
+                }`}
+              >
+                {slot}
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      <div className="vc-field">
-        <label htmlFor={`${type}-notes`} className="vc-field-label">
+      <div className="flex flex-col gap-[0.4rem]">
+        <label
+          htmlFor={`${type}-notes`}
+          className="text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-[var(--color-text-muted)]"
+        >
           {type === "vip" ? "Tasting Preferences / Occasion" : "Seating Notes (Optional)"}
         </label>
         <textarea
           id={`${type}-notes`}
           rows={3}
-          className="vc-input vc-textarea"
+          className={`${inputClass} resize-y`}
           placeholder={
             type === "vip"
               ? "Dietary notes, preferred cuisine style, or celebration details..."
@@ -204,12 +238,12 @@ export default function BookingForm({
         />
       </div>
 
-      {error && <p className="vc-form-error">{error}</p>}
+      {error && <p className="m-0 text-[0.84rem] text-[var(--color-error)]">{error}</p>}
 
       <button
         type="submit"
-        className="fd-bracket-btn vc-submit-btn"
         disabled={submitting}
+        className="mt-[0.35rem] inline-flex w-full items-center justify-center border border-[var(--color-primary)] bg-[var(--color-btn-bg)] px-8 py-4 text-[0.75rem] font-semibold uppercase tracking-[0.18em] text-[var(--color-primary)] backdrop-blur-[6px] [transition:background-color_0.3s_ease,color_0.3s_ease,border-color_0.3s_ease] hover:border-[var(--color-btn-hover-bg)] hover:bg-[var(--color-btn-hover-bg)] hover:text-[var(--color-btn-hover-text)]"
       >
         {submitting
           ? "Submitting..."

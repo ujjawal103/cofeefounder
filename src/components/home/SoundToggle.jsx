@@ -59,10 +59,10 @@ export default function SoundToggle() {
   return (
     <button
       type="button"
-      className="fd-sound-btn"
       onClick={toggleSound}
       aria-label={muted ? "Play ambient sound" : "Mute ambient sound"}
       aria-pressed={muted}
+      className="fixed left-5 top-6 z-[70] flex h-11 w-11 items-center justify-center rounded-[var(--radius-pill)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] text-[var(--color-text)] [box-shadow:0_4px_16px_var(--color-shadow)] [transition:border-color_var(--transition-fast),color_var(--transition-fast),background-color_var(--transition-theme),transform_var(--transition-fast)] hover:scale-[1.04] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] lg:left-auto lg:right-6 lg:top-[1.125rem] xl:right-12"
     >
       {muted ? (
         <VolumeX size={19} strokeWidth={1.7} aria-hidden="true" />

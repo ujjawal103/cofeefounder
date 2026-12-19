@@ -22,7 +22,7 @@ export default function PremiumCafe() {
   }, []);
 
   return (
-    <div className="fd-page">
+    <div className="fd-page relative min-h-screen bg-transparent text-[var(--color-text)]">
       <ClickSpark sparkCount={10} sparkRadius={18} />
       <CustomCursor />
       <AmbientCanvas />
@@ -30,8 +30,10 @@ export default function PremiumCafe() {
       {tier ? (
         <FranchiseTierView tier={tier} heroImage={islandImg} />
       ) : (
-        <main className="fd-ledger">
-          <p className="fd-ledger-record-count">Loading format details...</p>
+        <main className="relative z-[2] mx-auto max-w-[1320px] px-8 pb-[6.5rem] pt-[8.5rem] md:px-16 md:pb-[7.5rem] md:pt-36">
+          <p className="m-0 text-[0.74rem] font-semibold uppercase tabular-nums tracking-[0.2em] text-[var(--color-text-muted)]">
+            Loading format details...
+          </p>
         </main>
       )}
       <SiteFooter />

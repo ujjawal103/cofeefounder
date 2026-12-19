@@ -77,109 +77,149 @@ export default function Ledger() {
       : filtered;
 
   return (
-    <div className="fd-page">
+    <div className="fd-page relative min-h-screen bg-transparent text-[var(--color-text)]">
       <ClickSpark sparkCount={10} sparkRadius={18} />
       <CustomCursor />
       <AmbientCanvas />
       <Navbar />
 
-      <main className="fd-ledger">
-        <section className="fd-ledger-head">
-          <p className="fd-eyebrow">
-            <span className="fd-eyebrow-num">00</span>
-            <span className="fd-eyebrow-rule" aria-hidden="true" />
+      <main className="relative z-[2] mx-auto max-w-[1320px] px-8 pb-[6.5rem] pt-[8.5rem] md:px-16 md:pb-[7.5rem] md:pt-36">
+        <section>
+          <p className="m-0 flex items-center gap-3 text-[0.78rem] font-semibold uppercase tracking-[0.3em] text-[var(--color-primary)]">
+            <span className="tabular-nums opacity-[0.76]">00</span>
+            <span
+              className="inline-block h-px w-7 bg-[var(--color-primary-border)]"
+              aria-hidden="true"
+            />
             <span>The Ledger</span>
           </p>
-          <h1 className="fd-ledger-title">
-            Everything <span className="fd-keyword">counted</span>.
+          <h1 className="mt-4 font-serif text-[clamp(2.8rem,5.5vw,4.9rem)] font-light leading-[1.02] tracking-[-0.025em] text-[var(--color-text-strong)]">
+            Everything{" "}
+            <span className="font-normal italic text-[var(--color-primary)]">
+              counted
+            </span>
+            .
           </h1>
-          <p className="fd-ledger-sub">
+          <p className="mt-5 max-w-[42rem] text-[1rem] leading-[1.65] text-[var(--color-text-muted)]">
             Every ingredient VEDACHAL keeps on the counter, entered by hand — where it comes from and what it tastes like. Nothing is on the menu that isn’t in here first.
           </p>
 
-          <div className="fd-ledger-searchbar">
-            <div className="fd-search-field">
+          <div className="mt-10 flex flex-col gap-4 border-b border-[var(--color-border)] pb-6 min-[720px]:flex-row min-[720px]:items-center min-[720px]:justify-between">
+            <div className="relative w-full max-w-[400px]">
               <input
                 ref={searchRef}
                 type="search"
-                className="fd-ledger-search"
                 placeholder="Search the ledger"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 aria-label="Search the ledger"
+                className="w-full rounded-[var(--radius-pill)] border border-[var(--color-input-border)] bg-[var(--color-input-bg)] py-[0.72rem] pl-5 pr-12 text-[0.9rem] text-[var(--color-text)] outline-none placeholder:text-[var(--color-text-muted)] [transition:border-color_var(--transition-fast),box-shadow_var(--transition-fast),background-color_var(--transition-theme)] focus:border-[var(--color-primary)] focus:[box-shadow:0_0_0_3px_var(--color-focus-ring)]"
               />
-              <kbd className="fd-search-kbd" aria-hidden="true">
+              <kbd
+                aria-hidden="true"
+                className="pointer-events-none absolute right-[0.9rem] top-1/2 grid h-[1.4rem] w-[1.4rem] -translate-y-1/2 place-items-center rounded border border-[var(--color-border-strong)] font-sans text-[0.7rem] text-[var(--color-text-muted)]"
+              >
                 /
               </kbd>
             </div>
-            <p className="fd-ledger-record-count">
+            <p className="m-0 text-[0.74rem] font-semibold uppercase tabular-nums tracking-[0.2em] text-[var(--color-text-muted)]">
               {filtered.length} {filtered.length === 1 ? "record" : "records"} in the archive
             </p>
           </div>
 
-          <div className="fd-ledger-tabs" role="tablist" aria-label="Filter by category">
-            {categories.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                role="tab"
-                aria-selected={category === cat}
-                className={`fd-ledger-tab ${category === cat ? "is-active" : ""}`}
-                onClick={() => setCategory(cat)}
-              >
-                <span>{cat}</span>
-                <span className="fd-ledger-tab-num">
-                  {String(counts[cat] || 0).padStart(2, "0")}
-                </span>
-              </button>
-            ))}
+          <div className="mt-6 flex flex-wrap gap-[0.55rem]" role="tablist" aria-label="Filter by category">
+            {categories.map((cat) => {
+              const active = category === cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setCategory(cat)}
+                  className={`inline-flex items-center gap-2 rounded-[var(--radius-pill)] border px-[0.95rem] py-[0.45rem] text-[0.72rem] font-semibold uppercase tracking-[0.14em] [transition:border-color_var(--transition-fast),color_var(--transition-fast),background-color_var(--transition-fast)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] ${
+                    active
+                      ? "border-[var(--color-primary)] bg-[var(--color-primary)] text-[var(--color-primary-contrast)] hover:text-[var(--color-primary-contrast)]"
+                      : "border-[var(--color-border)] bg-[var(--color-surface-elevated)] text-[var(--color-text-muted)]"
+                  }`}
+                >
+                  <span>{cat}</span>
+                  <span
+                    className={`tabular-nums ${active ? "opacity-[0.85]" : "opacity-60"}`}
+                  >
+                    {String(counts[cat] || 0).padStart(2, "0")}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </section>
 
         {loading ? (
-          <section className="fd-archive">
-            <p className="fd-ledger-record-count">Loading archive...</p>
+          <section className="mt-16">
+            <p className="m-0 text-[0.74rem] font-semibold uppercase tabular-nums tracking-[0.2em] text-[var(--color-text-muted)]">
+              Loading archive...
+            </p>
           </section>
         ) : (
           <>
             {isDefaultView && standingEntry && (
-              <section className="fd-standing" aria-label="Plate I: The Standing Entry">
-                <div className="fd-standing-card">
-                  <div className="fd-standing-left">
-                    <p className="fd-eyebrow">
-                      <span className="fd-eyebrow-num">Plate I</span>
-                      <span className="fd-eyebrow-rule" aria-hidden="true" />
+              <section className="mt-12" aria-label="Plate I: The Standing Entry">
+                <div className="grid grid-cols-1 gap-10 rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-[clamp(1.75rem,4vw,3.25rem)] [box-shadow:0_24px_60px_-36px_var(--color-shadow-strong)] [transition:background-color_var(--transition-theme),border-color_var(--transition-theme)] min-[860px]:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] min-[860px]:items-center">
+                  <div className="flex flex-col gap-5">
+                    <p className="m-0 flex items-center gap-3 text-[0.78rem] font-semibold uppercase tracking-[0.3em] text-[var(--color-primary)]">
+                      <span className="tabular-nums opacity-[0.76]">Plate I</span>
+                      <span
+                        className="inline-block h-px w-7 bg-[var(--color-primary-border)]"
+                        aria-hidden="true"
+                      />
                       <span>The Standing Entry</span>
                     </p>
-                    <h2 className="fd-standing-title">{standingEntry.name}</h2>
-                    <p className="fd-standing-notes">{standingEntry.notes}</p>
+                    <h2 className="m-0 font-serif text-[clamp(2.4rem,4.5vw,3.8rem)] font-light leading-[1.03] tracking-[-0.02em] text-[var(--color-text-strong)]">
+                      {standingEntry.name}
+                    </h2>
+                    <p className="m-0 max-w-[30rem] text-[1rem] leading-[1.6] text-[var(--color-text-secondary)]">
+                      {standingEntry.notes}
+                    </p>
                     <button
                       type="button"
-                      className="fd-bracket-btn fd-standing-btn"
                       onClick={() => setActiveEntry(standingEntry)}
+                      className="mt-2 inline-flex items-center justify-center self-start border border-[var(--color-primary)] bg-[var(--color-btn-bg)] px-8 py-4 text-[0.75rem] font-semibold uppercase tracking-[0.18em] text-[var(--color-primary)] backdrop-blur-[6px] [transition:background-color_0.3s_ease,color_0.3s_ease,border-color_0.3s_ease] hover:border-[var(--color-btn-hover-bg)] hover:bg-[var(--color-btn-hover-bg)] hover:text-[var(--color-btn-hover-text)]"
                     >
                       [ Read the full entry ]
                     </button>
                   </div>
 
-                  <div className="fd-standing-right">
+                  <div className="relative border-t border-[var(--color-border)] pt-7 min-[860px]:border-l min-[860px]:border-t-0 min-[860px]:pl-10 min-[860px]:pt-0">
                     <div
-                      className="fd-standing-orb"
+                      className="mb-7 h-16 w-16 rounded-full opacity-[0.85]"
                       style={{ background: standingEntry.tone }}
                       aria-hidden="true"
                     />
-                    <dl className="fd-standing-meta">
+                    <dl className="m-0 grid grid-cols-[repeat(auto-fit,minmax(120px,1fr))] gap-5">
                       <div>
-                        <dt>Country of Origin</dt>
-                        <dd>{standingEntry.origin}</dd>
+                        <dt className="mb-[0.3rem] text-[0.64rem] font-semibold uppercase tracking-[0.22em] text-[var(--color-text-muted)]">
+                          Country of Origin
+                        </dt>
+                        <dd className="m-0 text-[0.98rem] font-medium text-[var(--color-text-strong)]">
+                          {standingEntry.origin}
+                        </dd>
                       </div>
                       <div>
-                        <dt>Category</dt>
-                        <dd>{standingEntry.category}</dd>
+                        <dt className="mb-[0.3rem] text-[0.64rem] font-semibold uppercase tracking-[0.22em] text-[var(--color-text-muted)]">
+                          Category
+                        </dt>
+                        <dd className="m-0 text-[0.98rem] font-medium text-[var(--color-text-strong)]">
+                          {standingEntry.category}
+                        </dd>
                       </div>
                       <div>
-                        <dt>Code</dt>
-                        <dd className="fd-standing-code">{standingEntry.code}</dd>
+                        <dt className="mb-[0.3rem] text-[0.64rem] font-semibold uppercase tracking-[0.22em] text-[var(--color-text-muted)]">
+                          Code
+                        </dt>
+                        <dd className="m-0 font-serif text-[1.2rem] tracking-[0.1em] text-[var(--color-primary)]">
+                          {standingEntry.code}
+                        </dd>
                       </div>
                     </dl>
                   </div>
@@ -187,31 +227,33 @@ export default function Ledger() {
               </section>
             )}
 
-            <section className="fd-archive" aria-label="The Full Archive">
-              <div className="fd-archive-head">
-                <h2 className="fd-archive-title">The Full Archive</h2>
-                <span className="fd-archive-count">
+            <section className="mt-16" aria-label="The Full Archive">
+              <div className="mb-7 flex items-baseline justify-between border-b border-[var(--color-border)] pb-4">
+                <h2 className="m-0 font-serif text-[clamp(1.75rem,3vw,2.35rem)] font-light text-[var(--color-text-strong)]">
+                  The Full Archive
+                </h2>
+                <span className="text-[0.72rem] font-semibold uppercase tabular-nums tracking-[0.2em] text-[var(--color-primary)]">
                   {archiveEntries.length}{" "}
                   {archiveEntries.length === 1 ? "entry" : "entries"}
                 </span>
               </div>
 
               {archiveEntries.length > 0 ? (
-                <div className="fd-bento-grid">
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
                   {archiveEntries.map((entry) => (
                     <LedgerTile key={entry.id} entry={entry} onOpen={setActiveEntry} />
                   ))}
                 </div>
               ) : (
-                <div className="fd-ledger-empty-box">
-                  <p>No archive entries match “{query}”.</p>
+                <div className="flex flex-col items-center gap-5 rounded-[var(--radius-lg)] border border-dashed border-[var(--color-border-strong)] px-8 py-16 text-center text-[var(--color-text-muted)]">
+                  <p className="m-0">No archive entries match “{query}”.</p>
                   <button
                     type="button"
-                    className="fd-bracket-btn"
                     onClick={() => {
                       setQuery("");
                       setCategory("All");
                     }}
+                    className="inline-flex items-center justify-center border border-[var(--color-primary)] bg-[var(--color-btn-bg)] px-8 py-4 text-[0.75rem] font-semibold uppercase tracking-[0.18em] text-[var(--color-primary)] backdrop-blur-[6px] [transition:background-color_0.3s_ease,color_0.3s_ease,border-color_0.3s_ease] hover:border-[var(--color-btn-hover-bg)] hover:bg-[var(--color-btn-hover-bg)] hover:text-[var(--color-btn-hover-text)]"
                   >
                     [ Clear Filters ]
                   </button>

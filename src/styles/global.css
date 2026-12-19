@@ -1,6 +1,7 @@
 /* ==========================================================================
-   VEDACHAL — Centralized Global Design Tokens & Theme System
+   VEDACHAL — Centralized Global Stylesheet & Design Tokens
    Light + Gold (default) | Dark + Gold
+   Component-specific styles live directly in JSX via Tailwind CSS utilities.
    ========================================================================== */
 
 @import "tailwindcss/theme.css";
@@ -62,7 +63,7 @@
   --color-image-scrim: linear-gradient(to top, rgba(21, 20, 17, 0.72) 0%, transparent 48%);
   --color-image-caption: rgba(250, 248, 242, 0.88);
 
-  /* Footer (anchored dark luxury band in both themes) */
+  /* Footer */
   --color-footer-bg: #151411;
   --color-footer-text: #f5f0e5;
   --color-footer-muted: rgba(245, 240, 229, 0.7);
@@ -107,7 +108,7 @@
   --transition-theme: 0.3s ease;
   --transition-fast: 0.22s ease;
 
-  /* Backwards-compatible aliases used by existing rules */
+  /* Backwards-compatible aliases */
   --bg: var(--color-background);
   --ink: var(--color-text);
   --accent: var(--color-primary);
@@ -202,6 +203,57 @@
   --muted: var(--color-text-muted);
 }
 
+/* Base reset */
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    min-height: 100%;
+    background: var(--color-background);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color var(--transition-theme), color var(--transition-theme);
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+  }
+}
+
+@media (pointer: fine) {
+  body,
+  a,
+  button,
+  [role="button"],
+  [role="option"] {
+    cursor: none;
+  }
+}
+
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
@@ -219,4 +271,97 @@
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--color-primary);
+}
+
+/* Keyframes shared by JSX animate-[...] utilities */
+@keyframes fdGateIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    letter-spacing: 0.22em;
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    letter-spacing: 0.14em;
+  }
+}
+
+@keyframes fdPulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes fdPanelFade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fdModalFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Scroll reveal driven by IntersectionObserver toggling .is-in */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.85s ease, transform 0.85s cubic-bezier(0.2, 0.8, 0.1, 1);
+}
+
+[data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* Ledger Bento Tile masked radial gold glow border (composite mask pseudo-element) */
+.fd-bento-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  background: radial-gradient(
+    var(--glow-radius, 260px) circle at var(--glow-x, 50%) var(--glow-y, 50%),
+    var(--color-primary-glow) 0%,
+    var(--color-primary-glow-soft) 35%,
+    transparent 65%
+  );
+  opacity: var(--glow-intensity, 0);
+  transition: opacity 0.25s ease;
+  border-radius: inherit;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Global reduced motion accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .fd-root *,
+  .fd-page * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+  .fd-clip-in,
+  [data-reveal] {
+    transform: none !important;
+    opacity: 1 !important;
+  }
 }

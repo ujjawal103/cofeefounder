@@ -27,6 +27,14 @@ const THEME_PALETTES = {
   },
 };
 
+function resolveThemeKey(themeValue) {
+  if (themeValue === "dark" || themeValue === "light") return themeValue;
+  if (typeof document !== "undefined") {
+    return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+  }
+  return "light";
+}
+
 const BG_VERT = /* glsl */ `
   varying vec2 vUv;
   void main() {
@@ -106,27 +114,32 @@ export default function AmbientCanvas() {
   const canvasRef = useRef(null);
   const shaderMatRef = useRef(null);
   const pointsMatRef = useRef(null);
-  const targetPaletteRef = useRef(THEME_PALETTES.light);
+  const renderOnceRef = useRef(null);
+  const themeRef = useRef(resolveThemeKey());
+  const targetPaletteRef = useRef(THEME_PALETTES[themeRef.current]);
   const { theme } = useTheme();
 
   // Keep target palette updated without recreating the Three.js scene
   useEffect(() => {
-    const next = THEME_PALETTES[theme] || THEME_PALETTES.light;
+    const activeTheme = resolveThemeKey(theme);
+    themeRef.current = activeTheme;
+    const next = THEME_PALETTES[activeTheme];
     targetPaletteRef.current = next;
 
     // Immediate update for reduced-motion users
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced && shaderMatRef.current && pointsMatRef.current) {
       const u = shaderMatRef.current.uniforms;
-      u.uPaper.value.set(...next.paper);
-      u.uWash.value.set(...next.wash);
-      u.uAccent.value.set(...next.accent);
+      u.uPaper.value.setRGB(...next.paper);
+      u.uWash.value.setRGB(...next.wash);
+      u.uAccent.value.setRGB(...next.accent);
       u.uLineStrength.value = next.lineStrength;
       u.uRippleLineStrength.value = next.rippleLineStrength;
       u.uGlowStrength.value = next.glowStrength;
       u.uGrainStrength.value = next.grainStrength;
       pointsMatRef.current.color.setHex(next.particleColor);
       pointsMatRef.current.opacity = next.particleOpacity;
+      renderOnceRef.current?.();
     }
   }, [theme]);
 
@@ -134,7 +147,8 @@ export default function AmbientCanvas() {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    const initial = targetPaletteRef.current;
+    const initial = THEME_PALETTES[resolveThemeKey(themeRef.current)];
+    targetPaletteRef.current = initial;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let renderer;
     try {
@@ -211,6 +225,16 @@ export default function AmbientCanvas() {
       pointerTarget.set(e.clientX / window.innerWidth, 1 - e.clientY / window.innerHeight);
     };
 
+    const draw = (t) => {
+      mat.uniforms.uTime.value = t;
+      renderer.clear();
+      renderer.render(scene, cam);
+      renderer.clearDepth();
+      renderer.render(ptScene, ptCam);
+    };
+
+    renderOnceRef.current = () => draw(0);
+
     const resize = () => {
       const w = window.innerWidth;
       const h = window.innerHeight;
@@ -225,14 +249,6 @@ export default function AmbientCanvas() {
     const start = performance.now();
     let smoothScroll = window.scrollY;
     renderer.autoClear = false;
-
-    function draw(t) {
-      mat.uniforms.uTime.value = t;
-      renderer.clear();
-      renderer.render(scene, cam);
-      renderer.clearDepth();
-      renderer.render(ptScene, ptCam);
-    }
 
     resize();
     window.addEventListener("resize", resize);
@@ -282,6 +298,9 @@ export default function AmbientCanvas() {
       cancelAnimationFrame(raf);
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", onMove);
+      renderOnceRef.current = null;
+      shaderMatRef.current = null;
+      pointsMatRef.current = null;
       geo.dispose();
       mat.dispose();
       ptGeo.dispose();
@@ -291,8 +310,11 @@ export default function AmbientCanvas() {
   }, []);
 
   return (
-    <div className="fd-ambient-wrap" aria-hidden="true">
-      <canvas ref={canvasRef} className="fd-ambient-canvas" />
+    <div
+      className="fixed inset-0 z-0 pointer-events-none bg-[var(--color-background)] [@media(pointer:coarse)]:opacity-60"
+      aria-hidden="true"
+    >
+      <canvas ref={canvasRef} className="block h-full w-full" />
     </div>
   );
 }

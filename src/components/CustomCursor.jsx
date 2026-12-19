@@ -57,5 +57,11 @@ export default function CustomCursor() {
     };
   }, []);
 
-  return <div ref={ref} className="fd-cursor-square" aria-hidden="true" />;
+  return (
+    <div
+      ref={ref}
+      aria-hidden="true"
+      className="fixed left-0 top-0 z-[9999] h-2 w-2 border border-[var(--color-cursor-border)] bg-[var(--color-cursor-bg)] opacity-0 pointer-events-none will-change-transform [transition:width_0.2s_ease,height_0.2s_ease,background-color_0.2s_ease,border-color_0.2s_ease,border-radius_0.2s_ease] [&.is-active]:-ml-[7px] [&.is-active]:-mt-[7px] [&.is-active]:h-[22px] [&.is-active]:w-[22px] [&.is-active]:rounded-[var(--radius-pill)] [&.is-active]:border-[var(--color-primary)] [&.is-active]:bg-[var(--color-cursor-active-bg)] [@media(pointer:coarse)]:hidden"
+    />
+  );
 }

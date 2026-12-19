@@ -57,12 +57,14 @@ function ThemeToggleButton({ isDark, toggleTheme, compact = false }) {
   return (
     <button
       type="button"
-      className={`vc-theme-btn ${compact ? "is-compact" : ""}`}
       onClick={toggleTheme}
       aria-label={isDark ? "Switch to Light Gold theme" : "Switch to Dark Gold theme"}
       title={isDark ? "Light + Gold" : "Dark + Gold"}
+      className={`inline-flex shrink-0 items-center justify-center rounded-[var(--radius-pill)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] text-[var(--color-primary)] [box-shadow:0_2px_10px_var(--color-shadow)] [transition:border-color_var(--transition-fast),background-color_var(--transition-fast),color_var(--transition-fast),transform_var(--transition-fast)] hover:scale-[1.05] hover:border-[var(--color-primary)] hover:bg-[var(--color-primary-soft)] ${
+        compact ? "h-[2.2rem] w-[2.2rem]" : "h-[2.35rem] w-[2.35rem]"
+      }`}
     >
-      <span className="vc-theme-icon" aria-hidden="true">
+      <span className="inline-flex items-center justify-center" aria-hidden="true">
         {isDark ? <Sun size={16} strokeWidth={1.7} /> : <Moon size={16} strokeWidth={1.7} />}
       </span>
     </button>
@@ -122,16 +124,29 @@ export default function Navbar({ visible = true, hasSoundToggle = false }) {
     <>
       <header
         ref={navRef}
-        className={`fd-topbar vc-navbar ${visible ? "is-in" : ""} ${
-          hasSoundToggle ? "has-sound" : ""
+        className={`fixed left-0 right-0 top-0 z-[45] flex h-20 items-center justify-between gap-5 border-b border-[var(--color-border-subtle)] bg-[var(--color-header-bg)] px-6 backdrop-blur-[12px] [transition:opacity_0.6s_ease_0.2s,background-color_var(--transition-theme),border-color_var(--transition-theme)] md:px-10 xl:px-20 ${
+          visible ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
         }`}
       >
-        <Link to="/" className="vc-brand" aria-label="VEDACHAL Home">
-          <span className="vc-brand-text">VEDACHAL</span>
+        <Link
+          to="/"
+          aria-label="VEDACHAL Home"
+          className={`inline-flex shrink-0 items-center gap-[0.65rem] ${
+            hasSoundToggle ? "ml-[3.4rem] lg:ml-0" : ""
+          }`}
+        >
+          <span className="font-serif text-[1.55rem] font-medium uppercase tracking-[0.16em] text-[var(--color-text-strong)] [transition:color_var(--transition-theme)]">
+            VEDACHAL
+          </span>
         </Link>
 
         {/* Desktop Menu */}
-        <nav className="vc-nav-desktop" aria-label="Primary navigation">
+        <nav
+          aria-label="Primary navigation"
+          className={`hidden items-center gap-[1.65rem] lg:flex ${
+            hasSoundToggle ? "lg:mr-[3.75rem]" : ""
+          }`}
+        >
           {NAV_ITEMS.map((item) => {
             if (!item.children) {
               const active = pathname === item.to;
@@ -139,7 +154,9 @@ export default function Navbar({ visible = true, hasSoundToggle = false }) {
                 <Link
                   key={item.to}
                   to={item.to}
-                  className={`vc-nav-link ${active ? "is-current" : ""}`}
+                  className={`relative inline-flex items-center gap-[0.35rem] whitespace-nowrap text-[0.72rem] font-semibold uppercase tracking-[0.2em] [transition:color_var(--transition-fast)] hover:text-[var(--color-primary)] ${
+                    active ? "text-[var(--color-primary)]" : "text-[var(--color-text-secondary)]"
+                  }`}
                 >
                   {item.label}
                 </Link>
@@ -152,7 +169,7 @@ export default function Navbar({ visible = true, hasSoundToggle = false }) {
             return (
               <div
                 key={item.id}
-                className="vc-nav-group"
+                className="relative py-2"
                 onMouseEnter={() => setOpenDropdown(item.id)}
                 onMouseLeave={() => setOpenDropdown(null)}
               >
@@ -160,39 +177,61 @@ export default function Navbar({ visible = true, hasSoundToggle = false }) {
                   type="button"
                   aria-expanded={isOpen}
                   aria-haspopup="menu"
-                  className={`vc-nav-link vc-nav-trigger ${active ? "is-current" : ""}`}
                   onClick={() => setOpenDropdown(isOpen ? null : item.id)}
+                  className={`relative inline-flex items-center gap-[0.35rem] whitespace-nowrap text-[0.72rem] font-semibold uppercase tracking-[0.2em] [transition:color_var(--transition-fast)] hover:text-[var(--color-primary)] ${
+                    active ? "text-[var(--color-primary)]" : "text-[var(--color-text-secondary)]"
+                  }`}
                 >
                   <span>{item.label}</span>
                   <ChevronDown
                     size={13}
                     strokeWidth={1.8}
-                    className={`vc-nav-chev ${isOpen ? "is-open" : ""}`}
                     aria-hidden="true"
+                    className={`[transition:transform_var(--transition-fast)] ${
+                      isOpen ? "rotate-180" : ""
+                    }`}
                   />
                 </button>
 
                 <div
                   role="menu"
-                  className={`vc-dropdown ${isOpen ? "is-open" : ""}`}
+                  className={`absolute left-1/2 top-full z-[60] min-w-[272px] rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-dropdown-bg)] p-2 backdrop-blur-[14px] [box-shadow:0_22px_48px_-20px_var(--color-shadow-strong)] ${
+                    isOpen
+                      ? "pointer-events-auto visible -translate-x-1/2 translate-y-0 opacity-100 [transition:opacity_var(--transition-fast),transform_var(--transition-fast),visibility_0s,background-color_var(--transition-theme)]"
+                      : "pointer-events-none invisible -translate-x-1/2 translate-y-2 opacity-0 [transition:opacity_var(--transition-fast),transform_var(--transition-fast),visibility_0s_linear_0.22s,background-color_var(--transition-theme)]"
+                  }`}
                 >
                   {item.children.map((child) => {
                     const Icon = child.Icon;
+                    const childActive = pathname === child.to;
                     return (
                       <Link
                         key={child.to}
                         to={child.to}
                         role="menuitem"
-                        className={`vc-dropdown-item ${
-                          pathname === child.to ? "is-current" : ""
+                        className={`group flex items-center gap-[0.85rem] rounded-[var(--radius-sm)] px-[0.9rem] py-3 [transition:background-color_0.2s_ease,color_0.2s_ease] hover:bg-[var(--color-primary-soft)] ${
+                          childActive ? "bg-[var(--color-primary-soft)]" : ""
                         }`}
                       >
-                        <span className="vc-dropdown-icon" aria-hidden="true">
+                        <span
+                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-pill)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-primary)]"
+                          aria-hidden="true"
+                        >
                           <Icon size={15} strokeWidth={1.6} />
                         </span>
-                        <span className="vc-dropdown-copy">
-                          <span className="vc-dropdown-label">{child.label}</span>
-                          <span className="vc-dropdown-desc">{child.desc}</span>
+                        <span className="flex flex-col gap-[0.16rem]">
+                          <span
+                            className={`text-[0.72rem] font-semibold uppercase tracking-[0.18em] group-hover:text-[var(--color-primary)] ${
+                              childActive
+                                ? "text-[var(--color-primary)]"
+                                : "text-[var(--color-text-strong)]"
+                            }`}
+                          >
+                            {child.label}
+                          </span>
+                          <span className="text-[0.76rem] text-[var(--color-text-muted)]">
+                            {child.desc}
+                          </span>
                         </span>
                       </Link>
                     );
@@ -206,34 +245,50 @@ export default function Navbar({ visible = true, hasSoundToggle = false }) {
         </nav>
 
         {/* Mobile Actions */}
-        <div className="vc-mobile-actions">
+        <div className="flex items-center gap-2 lg:hidden">
           <ThemeToggleButton isDark={isDark} toggleTheme={toggleTheme} compact />
           <button
             type="button"
-            className={`vc-burger ${mobileOpen ? "is-open" : ""}`}
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen((v) => !v)}
+            className="flex h-10 w-10 flex-col justify-center gap-[6px] p-2"
           >
-            <span />
-            <span />
+            <span
+              className={`block h-[1.5px] w-full bg-[var(--color-text-strong)] [transition:transform_0.25s_ease,background-color_var(--transition-theme)] ${
+                mobileOpen ? "translate-y-[3.75px] rotate-45" : ""
+              }`}
+            />
+            <span
+              className={`block h-[1.5px] w-full bg-[var(--color-text-strong)] [transition:transform_0.25s_ease,background-color_var(--transition-theme)] ${
+                mobileOpen ? "-translate-y-[3.75px] -rotate-45" : ""
+              }`}
+            />
           </button>
         </div>
       </header>
 
       {/* Mobile Drawer */}
       <div
-        className={`vc-mobile-drawer ${mobileOpen ? "is-open" : ""}`}
         aria-hidden={!mobileOpen}
+        className={`fixed inset-x-0 bottom-0 top-20 z-[44] overflow-y-auto bg-[var(--color-drawer-bg)] p-8 backdrop-blur-[14px] lg:hidden ${
+          mobileOpen
+            ? "visible translate-y-0 opacity-100 [transition:opacity_0.25s_ease,transform_0.25s_ease,visibility_0s,background-color_var(--transition-theme)]"
+            : "invisible -translate-y-[10px] opacity-0 [transition:opacity_0.25s_ease,transform_0.25s_ease,visibility_0s_linear_0.25s,background-color_var(--transition-theme)]"
+        }`}
       >
-        <nav className="vc-mobile-nav" aria-label="Mobile navigation">
+        <nav className="flex flex-col" aria-label="Mobile navigation">
           {NAV_ITEMS.map((item) => {
             if (!item.children) {
               return (
                 <Link
                   key={item.to}
                   to={item.to}
-                  className={`vc-mobile-link ${pathname === item.to ? "is-current" : ""}`}
+                  className={`flex w-full items-center justify-between border-b border-[var(--color-border)] py-[1.1rem] text-left font-serif text-[1.85rem] font-light ${
+                    pathname === item.to
+                      ? "text-[var(--color-primary)]"
+                      : "text-[var(--color-text-strong)]"
+                  }`}
                 >
                   {item.label}
                 </Link>
@@ -242,41 +297,57 @@ export default function Navbar({ visible = true, hasSoundToggle = false }) {
 
             const expanded = Boolean(mobileExpanded[item.id]);
             return (
-              <div key={item.id} className="vc-mobile-group">
+              <div key={item.id}>
                 <button
                   type="button"
-                  className={`vc-mobile-link vc-mobile-trigger ${
-                    isGroupActive(item) ? "is-current" : ""
-                  }`}
                   aria-expanded={expanded}
                   onClick={() => toggleMobileGroup(item.id)}
+                  className={`flex w-full items-center justify-between border-b border-[var(--color-border)] py-[1.1rem] text-left font-serif text-[1.85rem] font-light ${
+                    isGroupActive(item)
+                      ? "text-[var(--color-primary)]"
+                      : "text-[var(--color-text-strong)]"
+                  }`}
                 >
                   <span>{item.label}</span>
                   <ChevronDown
                     size={18}
                     strokeWidth={1.6}
-                    className={`vc-nav-chev ${expanded ? "is-open" : ""}`}
                     aria-hidden="true"
+                    className={`[transition:transform_var(--transition-fast)] ${
+                      expanded ? "rotate-180" : ""
+                    }`}
                   />
                 </button>
                 {expanded && (
-                  <div className="vc-mobile-sub">
+                  <div className="flex flex-col gap-[0.85rem] border-b border-[var(--color-border)] pb-4 pl-2 pt-2">
                     {item.children.map((child) => {
                       const Icon = child.Icon;
+                      const childActive = pathname === child.to;
                       return (
                         <Link
                           key={child.to}
                           to={child.to}
-                          className={`vc-mobile-sublink ${
-                            pathname === child.to ? "is-current" : ""
-                          }`}
+                          className="flex items-center gap-[0.85rem]"
                         >
-                          <span className="vc-dropdown-icon" aria-hidden="true">
+                          <span
+                            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-pill)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-primary)]"
+                            aria-hidden="true"
+                          >
                             <Icon size={15} strokeWidth={1.6} />
                           </span>
-                          <span>
-                            <strong>{child.label}</strong>
-                            <span>{child.desc}</span>
+                          <span className="flex flex-col gap-[0.12rem]">
+                            <strong
+                              className={`text-[0.78rem] font-semibold uppercase tracking-[0.18em] ${
+                                childActive
+                                  ? "text-[var(--color-primary)]"
+                                  : "text-[var(--color-text-strong)]"
+                              }`}
+                            >
+                              {child.label}
+                            </strong>
+                            <span className="text-[0.82rem] text-[var(--color-text-muted)]">
+                              {child.desc}
+                            </span>
                           </span>
                         </Link>
                       );
@@ -288,19 +359,21 @@ export default function Navbar({ visible = true, hasSoundToggle = false }) {
           })}
           <Link
             to="/ledger"
-            className={`vc-mobile-link vc-mobile-secondary ${
-              pathname === "/ledger" ? "is-current" : ""
+            className={`mt-5 flex w-full items-center justify-between border-b border-[var(--color-border)] py-[1.1rem] text-left font-sans text-[0.78rem] font-semibold uppercase tracking-[0.24em] ${
+              pathname === "/ledger"
+                ? "text-[var(--color-primary)]"
+                : "text-[var(--color-text-muted)]"
             }`}
           >
             The Ledger
           </Link>
           <button
             type="button"
-            className="vc-mobile-theme-row"
             onClick={toggleTheme}
+            className="flex items-center justify-between py-5 text-[0.78rem] font-semibold uppercase tracking-[0.22em] text-[var(--color-text-muted)]"
           >
             <span>Theme</span>
-            <span className="vc-mobile-theme-pill">
+            <span className="inline-flex items-center gap-[0.45rem] rounded-[var(--radius-pill)] border border-[var(--color-primary-border)] bg-[var(--color-primary-soft)] px-[0.9rem] py-[0.45rem] text-[0.7rem] text-[var(--color-primary)]">
               {isDark ? <Sun size={14} strokeWidth={1.7} /> : <Moon size={14} strokeWidth={1.7} />}
               <span>{isDark ? "Dark + Gold" : "Light + Gold"}</span>
             </span>

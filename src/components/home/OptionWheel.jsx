@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 /**
- * Sticky Dual Arc-Curved Option Wheel matching Foundré's Section I — The Ingredients.
+ * Sticky Dual Counter-Rotating Option Wheel for Section I — The Ingredients.
  * Left wheel: right-aligned ingredient names sweeping smoothly along an arc.
- * Right wheel: synchronized rounded specimen cards with botanical swatch, index & notes.
+ * Right wheel: synchronized rounded specimen cards rotating in the opposite direction.
  */
 export default function OptionWheel({ items }) {
   const trackRef = useRef(null);
@@ -71,37 +71,43 @@ export default function OptionWheel({ items }) {
   return (
     <section
       ref={trackRef}
-      className="fd-wheel-section"
+      className="relative h-[360vh] min-[860px]:h-[320vh]"
       aria-label="The Ingredients"
     >
-      <div className="fd-wheel-sticky">
-        <div className="fd-wheel-eyebrow">
-          <p className="fd-eyebrow">
-            <span className="fd-eyebrow-num">I</span>
-            <span className="fd-eyebrow-rule" aria-hidden="true" />
+      <div className="sticky top-0 flex h-screen items-center justify-center overflow-hidden">
+        <div className="pointer-events-none absolute left-6 top-24 z-[12] md:left-16 md:top-28">
+          <p className="m-0 flex items-center gap-3 text-[0.78rem] font-semibold uppercase tracking-[0.3em] text-[var(--color-primary)]">
+            <span className="tabular-nums opacity-[0.76]">I</span>
+            <span
+              className="inline-block h-px w-7 bg-[var(--color-primary-border)]"
+              aria-hidden="true"
+            />
             <span>The Ingredients</span>
           </p>
         </div>
 
         {/* Counter indicator */}
-        <div className="fd-wheel-counter" aria-live="polite">
-          <span className="fd-wheel-counter-cur">{activeItem.id}</span>
-          <span className="fd-wheel-counter-sep">/</span>
-          <span className="fd-wheel-counter-tot">
+        <div
+          className="pointer-events-none absolute right-6 top-24 z-[12] text-[0.78rem] font-semibold tabular-nums tracking-[0.22em] md:right-16 md:top-28"
+          aria-live="polite"
+        >
+          <span className="text-[var(--color-primary)]">{activeItem.id}</span>
+          <span className="text-[var(--color-text-subtle)]">/</span>
+          <span className="text-[var(--color-text-subtle)]">
             {String(items.length).padStart(2, "0")}
           </span>
         </div>
 
         {/* Dual wheel stage */}
         <div
-          className="fd-wheel-stage"
+          className="relative grid h-full w-full grid-cols-1 items-center outline-none min-[860px]:grid-cols-2"
           role="listbox"
           tabIndex={0}
           aria-label="Ingredient Option Wheel"
           onKeyDown={onKeyDown}
         >
           {/* Left Wheel — Typography */}
-          <div className="fd-wheel-col fd-wheel-col--left">
+          <div className="relative h-full w-full">
             {items.map((item, idx) => {
               const delta = idx - floatIndex;
               if (Math.abs(delta) > 7.2) return null;
@@ -123,8 +129,10 @@ export default function OptionWheel({ items }) {
                   type="button"
                   role="option"
                   aria-selected={idx === activeIndex}
-                  className={`fd-wheel-name ${idx === activeIndex ? "is-selected" : ""}`}
                   onClick={() => jumpTo(idx)}
+                  className={`absolute left-1/2 top-1/2 -ml-[140px] w-[280px] origin-center whitespace-nowrap py-[0.2rem] text-center font-serif text-[clamp(2rem,4vw,3.5rem)] leading-none tracking-[-0.02em] text-[color-mix(in_srgb,var(--color-primary)_calc(var(--ow-p,0)*100%),var(--color-text-muted))] [transition:font-weight_0.25s_ease] min-[860px]:left-auto min-[860px]:right-14 min-[860px]:ml-0 min-[860px]:w-auto min-[860px]:origin-right min-[860px]:text-right ${
+                    idx === activeIndex ? "font-medium" : "font-light"
+                  }`}
                   style={{
                     transform: `translate3d(${curveX}px, calc(-50% + ${y}px), 0) rotate(${rot}deg) scale(${scale})`,
                     opacity,
@@ -138,7 +146,7 @@ export default function OptionWheel({ items }) {
           </div>
 
           {/* Right Wheel — Specimen Visual Cards (counter-rotating) */}
-          <div className="fd-wheel-col fd-wheel-col--right" aria-hidden="true">
+          <div className="relative hidden h-full min-[860px]:block" aria-hidden="true">
             {items.map((item, idx) => {
               const delta = floatIndex - idx;
               if (Math.abs(delta) > 4.2) return null;
@@ -151,27 +159,41 @@ export default function OptionWheel({ items }) {
               const scale = 0.78 + focus * 0.22;
               const opacity = Math.max(0, 1 - abs / 2.6);
               const rot = -delta * 2.2;
+              const selected = idx === activeIndex;
 
               return (
                 <div
                   key={item.id}
-                  className={`fd-wheel-card ${idx === activeIndex ? "is-selected" : ""}`}
+                  className={`absolute left-14 top-1/2 flex h-[clamp(168px,16vw,210px)] w-[clamp(270px,26vw,350px)] origin-left flex-col justify-between overflow-hidden rounded-[0.9rem] border bg-[color-mix(in_srgb,var(--card-tone,var(--color-primary))_var(--color-card-tint-mix),var(--color-surface-elevated))] px-[1.35rem] py-[1.2rem] will-change-[transform,opacity] [transition:border-color_var(--transition-fast),background-color_var(--transition-theme)] ${
+                    selected
+                      ? "border-[var(--color-primary-border)] [box-shadow:0_28px_54px_-26px_var(--color-shadow-strong)]"
+                      : "border-[var(--color-border)] [box-shadow:0_18px_40px_-24px_var(--color-shadow)]"
+                  }`}
                   style={{
                     transform: `translate3d(${curveX}px, calc(-50% + ${y}px), 0) rotate(${rot}deg) scale(${scale})`,
                     opacity,
                     "--card-tone": item.tone,
                   }}
                 >
-                  <div className="fd-wheel-card-top">
-                    <span className="fd-wheel-card-id">NO. {item.id}</span>
-                    <span className="fd-wheel-card-cat">{item.category}</span>
+                  <div className="flex items-center justify-between text-[0.65rem] font-semibold uppercase tracking-[0.22em] text-[var(--color-text-muted)]">
+                    <span className="text-[0.68rem] font-semibold uppercase tabular-nums tracking-[0.2em] text-[var(--color-primary)]">
+                      NO. {item.id}
+                    </span>
+                    <span>{item.category}</span>
                   </div>
-                  <div className="fd-wheel-card-orb" style={{ background: item.tone }} />
-                  <div className="fd-wheel-card-body">
-                    <p className="fd-wheel-card-origin">{item.origin}</p>
-                    <p className="fd-wheel-card-notes">{item.notes}</p>
+                  <div
+                    className="pointer-events-none absolute -right-7 top-1/2 h-28 w-28 -translate-y-1/2 rounded-full opacity-[0.22]"
+                    style={{ background: item.tone }}
+                  />
+                  <div className="relative z-[1]">
+                    <p className="mb-1 mt-0 font-serif text-[1.4rem] font-medium leading-[1.1] text-[var(--color-text-strong)]">
+                      {item.origin}
+                    </p>
+                    <p className="m-0 text-[0.8rem] font-normal text-[var(--color-text-muted)]">
+                      {item.notes}
+                    </p>
                   </div>
-                  <div className="fd-wheel-card-line" />
+                  <div className="h-[2px] w-9 bg-[var(--card-tone,var(--color-primary))] opacity-80" />
                 </div>
               );
             })}
@@ -179,15 +201,30 @@ export default function OptionWheel({ items }) {
         </div>
 
         {/* Center active detail bar on mobile */}
-        <div className="fd-wheel-mobile-card">
-          <span className="fd-wheel-card-id">NO. {activeItem.id} · {activeItem.category}</span>
-          <p className="fd-wheel-mobile-origin">{activeItem.origin}</p>
-          <p className="fd-wheel-mobile-notes">{activeItem.notes}</p>
+        <div className="pointer-events-none absolute inset-x-6 bottom-[6.25rem] text-center min-[860px]:hidden">
+          <span className="text-[0.68rem] font-semibold uppercase tabular-nums tracking-[0.2em] text-[var(--color-primary)]">
+            NO. {activeItem.id} · {activeItem.category}
+          </span>
+          <p className="mb-[0.15rem] mt-[0.35rem] font-serif text-[1.35rem] text-[var(--color-text-strong)]">
+            {activeItem.origin}
+          </p>
+          <p className="m-0 text-[0.82rem] text-[var(--color-text-muted)]">
+            {activeItem.notes}
+          </p>
         </div>
 
         {/* Bottom CTA */}
-        <div className={`fd-wheel-cta-wrap ${showViewAll ? "is-visible" : ""}`}>
-          <Link to="/ledger" className="fd-bracket-btn">
+        <div
+          className={`absolute inset-x-0 bottom-10 z-[14] flex justify-center [transition:opacity_0.45s_ease,transform_0.45s_ease] md:bottom-14 ${
+            showViewAll
+              ? "pointer-events-auto translate-y-0 opacity-100"
+              : "pointer-events-none translate-y-[10px] opacity-0"
+          }`}
+        >
+          <Link
+            to="/ledger"
+            className="inline-flex items-center justify-center border border-[var(--color-primary)] bg-[var(--color-btn-bg)] px-8 py-4 text-[0.75rem] font-semibold uppercase tracking-[0.18em] text-[var(--color-primary)] backdrop-blur-[6px] [transition:background-color_0.3s_ease,color_0.3s_ease,border-color_0.3s_ease] hover:border-[var(--color-btn-hover-bg)] hover:bg-[var(--color-btn-hover-bg)] hover:text-[var(--color-btn-hover-text)]"
+          >
             [ View All ]
           </Link>
         </div>

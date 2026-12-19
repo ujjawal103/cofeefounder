@@ -88,5 +88,11 @@ export default function ClickSpark({
     };
   }, [sparkCount, sparkRadius, duration]);
 
-  return <canvas ref={canvasRef} className="fd-spark-canvas" aria-hidden="true" />;
+  return (
+    <canvas
+      ref={canvasRef}
+      className="fixed inset-0 h-full w-full pointer-events-none z-[9998]"
+      aria-hidden="true"
+    />
+  );
 }
