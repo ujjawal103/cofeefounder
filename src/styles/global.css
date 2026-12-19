@@ -317,6 +317,16 @@
   }
 }
 
+/* Reusable seamless marquee track keyframe for Home editorial bands */
+@keyframes vdMarqueeLeft {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
 /* Scroll reveal driven by IntersectionObserver toggling .is-in */
 [data-reveal] {
   opacity: 0;
