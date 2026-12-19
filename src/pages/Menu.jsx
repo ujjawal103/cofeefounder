@@ -43,7 +43,7 @@ export default function Menu() {
 
   return (
     <div className="fd-page">
-      <ClickSpark sparkColor="#6e4a29" sparkCount={10} sparkRadius={18} />
+      <ClickSpark sparkCount={10} sparkRadius={18} />
       <CustomCursor />
       <AmbientCanvas />
       <Navbar />
@@ -59,7 +59,7 @@ export default function Menu() {
             Poured with <span className="fd-keyword">discipline</span>.
           </h1>
           <p className="fd-ledger-sub">
-            Every cup and pastry is built from single-origin ingredients documented in our archive. Powered by our modular menu service, ready for live backend sync.
+            Every dish, pour, and pastry is crafted from ingredients documented in our archive. Powered by our modular menu service, ready for live backend sync.
           </p>
 
           <div className="fd-ledger-searchbar">
@@ -116,7 +116,7 @@ export default function Menu() {
         >
           <div
             className="fd-modal-sheet"
-            style={{ background: selected.surface }}
+            style={{ "--card-tone": selected.tone }}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="fd-modal-head">

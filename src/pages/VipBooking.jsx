@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Crown } from "lucide-react";
 import AmbientCanvas from "../components/AmbientCanvas.jsx";
 import ClickSpark from "../components/ClickSpark.jsx";
 import CustomCursor from "../components/CustomCursor.jsx";
@@ -22,7 +23,7 @@ export default function VipBooking() {
 
   return (
     <div className="fd-page">
-      <ClickSpark sparkColor="#6e4a29" sparkCount={10} sparkRadius={18} />
+      <ClickSpark sparkCount={10} sparkRadius={18} />
       <CustomCursor />
       <AmbientCanvas />
       <Navbar />
@@ -31,15 +32,15 @@ export default function VipBooking() {
         <section className="vc-res-grid">
           <div className="vc-res-info">
             <p className="fd-eyebrow">
-              <span className="fd-eyebrow-num">RSV-01</span>
+              <Crown size={14} strokeWidth={1.7} aria-hidden="true" />
               <span className="fd-eyebrow-rule" aria-hidden="true" />
-              <span>Reservation</span>
+              <span>VIP Reservation</span>
             </p>
             <h1 className="fd-ledger-title">
               VIP <span className="fd-keyword">Booking</span>.
             </h1>
             <p className="fd-ledger-sub">
-              Reserve VEDACHAL’s private tasting salon for guided flights, intimate gatherings, and bespoke botanical pairings hosted by our head barista.
+              Reserve VEDACHAL’s private dining salon for curated tasting flights, intimate celebrations, and bespoke botanical pairings hosted by our hospitality team.
             </p>
 
             {meta && (

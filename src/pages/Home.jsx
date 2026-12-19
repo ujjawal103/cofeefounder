@@ -117,7 +117,7 @@ export default function Home() {
 
   return (
     <div className="fd-root">
-      <ClickSpark sparkColor="#6e4a29" sparkCount={10} sparkRadius={18} />
+      <ClickSpark sparkCount={10} sparkRadius={18} />
       <CustomCursor />
       <AmbientCanvas />
       <SoundToggle />
@@ -132,7 +132,7 @@ export default function Home() {
               <h1 className="fd-hero-title">
                 <span className="fd-clip">
                   <span className="fd-clip-in" style={{ transitionDelay: "0.08s" }}>
-                    The <span className="fd-keyword">coffee</span> is
+                    The <span className="fd-keyword">craft</span> is
                     <br />
                     not the point.
                   </span>
@@ -174,7 +174,7 @@ export default function Home() {
             <div className="fd-hero-scrim" aria-hidden="true" />
             <div className="fd-hero-caption">
               <span>FIG. 01</span>
-              <span>The Brew Bar</span>
+              <span>The Culinary Counter</span>
             </div>
           </div>
         </section>
@@ -242,7 +242,7 @@ export default function Home() {
             <div className="fd-feature-scrim" aria-hidden="true" />
             <div className="fd-hero-caption">
               <span>NO. 07</span>
-              <span>Sava Vanilla · Espresso</span>
+              <span>Sava Vanilla · House Extraction</span>
             </div>
           </div>
         </section>
@@ -270,7 +270,7 @@ export default function Home() {
                 <span className="fd-study-idx">01</span>
                 <div>
                   <strong>Strict Admissions</strong>
-                  <p>No syrups, shortcuts, or masked roast profiles.</p>
+                  <p>No synthetic syrups, shortcuts, or masked flavors.</p>
                 </div>
               </li>
               <li>
@@ -310,7 +310,7 @@ export default function Home() {
               <div className="fd-artboard-bottom">
                 <div>
                   <span className="fd-artboard-label">SPECIMEN PLATE</span>
-                  <p className="fd-artboard-title">Botanicals, Seeds &amp; Roast</p>
+                  <p className="fd-artboard-title">Botanicals, Spices &amp; Reserve</p>
                 </div>
                 <span className="fd-artboard-code">28.4595° N</span>
               </div>
@@ -323,7 +323,7 @@ export default function Home() {
           <div className="fd-quote-inner" data-reveal>
             <OrnamentRule />
             <blockquote className="fd-quote-text">
-              “Calling <span className="fd-quote-brand">VEDACHAL</span> a coffee shop{" "}
+              “Calling <span className="fd-quote-brand">VEDACHAL</span> a restaurant{" "}
               <br className="fd-br-desktop" />
               is like calling an Aston Martin{" "}
               <br className="fd-br-desktop" />

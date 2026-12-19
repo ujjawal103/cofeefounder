@@ -159,7 +159,6 @@ export default function OptionWheel({ items }) {
                   style={{
                     transform: `translate3d(${curveX}px, calc(-50% + ${y}px), 0) rotate(${rot}deg) scale(${scale})`,
                     opacity,
-                    background: item.surface,
                     "--card-tone": item.tone,
                   }}
                 >

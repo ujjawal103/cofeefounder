@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { Building2, Store } from "lucide-react";
 import { submitFranchiseInquiry } from "../../services/franchiseService.js";
 
 export default function FranchiseTierView({ tier, heroImage }) {
@@ -48,13 +49,15 @@ export default function FranchiseTierView({ tier, heroImage }) {
               to="/franchise/premium-cafe"
               className={`fd-ledger-tab ${tier.slug === "premium-cafe" ? "is-active" : ""}`}
             >
-              Premium Cafe
+              <Store size={13} strokeWidth={1.7} aria-hidden="true" />
+              <span>Premium Cafe</span>
             </Link>
             <Link
               to="/franchise/fine-dine"
               className={`fd-ledger-tab ${tier.slug === "fine-dine" ? "is-active" : ""}`}
             >
-              Fine Dine
+              <Building2 size={13} strokeWidth={1.7} aria-hidden="true" />
+              <span>Fine Dine</span>
             </Link>
           </div>
         </div>

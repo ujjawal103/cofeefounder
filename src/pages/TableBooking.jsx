@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Utensils } from "lucide-react";
 import AmbientCanvas from "../components/AmbientCanvas.jsx";
 import ClickSpark from "../components/ClickSpark.jsx";
 import CustomCursor from "../components/CustomCursor.jsx";
@@ -22,7 +23,7 @@ export default function TableBooking() {
 
   return (
     <div className="fd-page">
-      <ClickSpark sparkColor="#6e4a29" sparkCount={10} sparkRadius={18} />
+      <ClickSpark sparkCount={10} sparkRadius={18} />
       <CustomCursor />
       <AmbientCanvas />
       <Navbar />
@@ -31,15 +32,15 @@ export default function TableBooking() {
         <section className="vc-res-grid">
           <div className="vc-res-info">
             <p className="fd-eyebrow">
-              <span className="fd-eyebrow-num">RSV-02</span>
+              <Utensils size={14} strokeWidth={1.7} aria-hidden="true" />
               <span className="fd-eyebrow-rule" aria-hidden="true" />
-              <span>Reservation</span>
+              <span>Table Reservation</span>
             </p>
             <h1 className="fd-ledger-title">
               Table <span className="fd-keyword">Booking</span>.
             </h1>
             <p className="fd-ledger-sub">
-              Hold a seat around our central stainless-steel espresso island or quiet gallery tables for morning pour-overs, work sessions, or evening patisserie.
+              Reserve a seat across our dining room, central counter, or quiet gallery tables for curated meals, conversations, or evening desserts.
             </p>
 
             {meta && (

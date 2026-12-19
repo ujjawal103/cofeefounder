@@ -30,7 +30,7 @@ const SECTIONS = [
     id: "section-3",
     title: "Section 3 — Accuracy, Completeness and Timeliness of Information",
     paragraphs: [
-      "We make every effort to keep our ingredient archive, origin notes, and site details accurate. However, seasonal harvest shifts, roast curves, and availability may change without prior notice. Material on this site is provided for general information and should not be relied upon as the sole basis for decisions.",
+      "We make every effort to keep our ingredient archive, origin notes, and site details accurate. However, seasonal harvests, culinary preparations, and availability may change without prior notice. Material on this site is provided for general information and should not be relied upon as the sole basis for decisions.",
     ],
   },
   {
@@ -44,7 +44,7 @@ const SECTIONS = [
     id: "section-5",
     title: "Section 5 — Services",
     paragraphs: [
-      "Certain experiences, limited-lot roasts, and ingredient collections may be available exclusively in-store or in small batches. We reserve the right to limit quantities or availability by person, household, or region.",
+      "Certain experiences, limited-batch offerings, and ingredient collections may be available exclusively in-store or in small batches. We reserve the right to limit quantities or availability by person, household, or region.",
     ],
   },
   {

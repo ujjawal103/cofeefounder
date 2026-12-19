@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { CalendarDays, Clock, Users } from "lucide-react";
 import { submitReservation } from "../../services/reservationService.js";
 
 const getToday = () => new Date().toISOString().split("T")[0];
@@ -128,8 +129,9 @@ export default function BookingForm({
 
       <div className="vc-form-row">
         <div className="vc-field">
-          <label htmlFor={`${type}-date`} className="vc-field-label">
-            Preferred Date
+          <label htmlFor={`${type}-date`} className="vc-field-label vc-label-icon">
+            <CalendarDays size={13} strokeWidth={1.7} aria-hidden="true" />
+            <span>Preferred Date</span>
           </label>
           <input
             id={`${type}-date`}
@@ -141,8 +143,9 @@ export default function BookingForm({
           />
         </div>
         <div className="vc-field">
-          <label htmlFor={`${type}-guests`} className="vc-field-label">
-            Guests
+          <label htmlFor={`${type}-guests`} className="vc-field-label vc-label-icon">
+            <Users size={13} strokeWidth={1.7} aria-hidden="true" />
+            <span>Guests</span>
           </label>
           <select
             id={`${type}-guests`}
@@ -163,7 +166,10 @@ export default function BookingForm({
       </div>
 
       <div className="vc-field">
-        <span className="vc-field-label">Preferred Time</span>
+        <span className="vc-field-label vc-label-icon">
+          <Clock size={13} strokeWidth={1.7} aria-hidden="true" />
+          <span>Preferred Time</span>
+        </span>
         <div className="vc-slot-grid" role="radiogroup" aria-label="Time slots">
           {timeSlots.map((slot) => (
             <button
@@ -190,8 +196,8 @@ export default function BookingForm({
           className="vc-input vc-textarea"
           placeholder={
             type === "vip"
-              ? "Dietary notes, preferred roast style, or celebration details..."
-              : "Window seat, island bar, allergies..."
+              ? "Dietary notes, preferred cuisine style, or celebration details..."
+              : "Window seat, dining counter, allergies..."
           }
           value={form.notes}
           onChange={(e) => update("notes", e.target.value)}

@@ -1,5 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import {
+  Building2,
+  ChevronDown,
+  Crown,
+  Moon,
+  Store,
+  Sun,
+  Utensils,
+} from "lucide-react";
+import { useTheme } from "../hooks/useTheme.js";
 
 const NAV_ITEMS = [
   { label: "Home", to: "/" },
@@ -8,8 +18,18 @@ const NAV_ITEMS = [
     label: "Reservation",
     id: "reservation",
     children: [
-      { label: "VIP Booking", desc: "Private tasting salon & flight", to: "/reservation/vip" },
-      { label: "Table Booking", desc: "Main island & cafe seating", to: "/reservation/table" },
+      {
+        label: "VIP Booking",
+        desc: "Private tasting salon & flight",
+        to: "/reservation/vip",
+        Icon: Crown,
+      },
+      {
+        label: "Table Booking",
+        desc: "Dining room & central counter",
+        to: "/reservation/table",
+        Icon: Utensils,
+      },
     ],
   },
   { label: "Menu Interaction", to: "/menu-interaction" },
@@ -17,45 +37,51 @@ const NAV_ITEMS = [
     label: "Franchise",
     id: "franchise",
     children: [
-      { label: "Premium Cafe", desc: "Architectural flagship bar", to: "/franchise/premium-cafe" },
-      { label: "Fine Dine", desc: "Culinary & coffee destination", to: "/franchise/fine-dine" },
+      {
+        label: "Premium Cafe",
+        desc: "Refined cafe & beverage bar",
+        to: "/franchise/premium-cafe",
+        Icon: Store,
+      },
+      {
+        label: "Fine Dine",
+        desc: "Flagship culinary destination",
+        to: "/franchise/fine-dine",
+        Icon: Building2,
+      },
     ],
   },
 ];
 
-function ChevronDown({ open }) {
+function ThemeToggleButton({ isDark, toggleTheme, compact = false }) {
   return (
-    <svg
-      width="12"
-      height="12"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={`vc-nav-chev ${open ? "is-open" : ""}`}
-      aria-hidden="true"
+    <button
+      type="button"
+      className={`vc-theme-btn ${compact ? "is-compact" : ""}`}
+      onClick={toggleTheme}
+      aria-label={isDark ? "Switch to Light Gold theme" : "Switch to Dark Gold theme"}
+      title={isDark ? "Light + Gold" : "Dark + Gold"}
     >
-      <path d="M6 9l6 6l6 -6" />
-    </svg>
+      <span className="vc-theme-icon" aria-hidden="true">
+        {isDark ? <Sun size={16} strokeWidth={1.7} /> : <Moon size={16} strokeWidth={1.7} />}
+      </span>
+    </button>
   );
 }
 
 export default function Navbar({ visible = true, hasSoundToggle = false }) {
   const { pathname } = useLocation();
+  const { isDark, toggleTheme } = useTheme();
   const [openDropdown, setOpenDropdown] = useState(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileExpanded, setMobileExpanded] = useState({});
   const navRef = useRef(null);
 
-  // Close menus on route change
   useEffect(() => {
     setOpenDropdown(null);
     setMobileOpen(false);
   }, [pathname]);
 
-  // Close on Escape or outside click
   useEffect(() => {
     const onKey = (e) => {
       if (e.key === "Escape") {
@@ -76,7 +102,6 @@ export default function Navbar({ visible = true, hasSoundToggle = false }) {
     };
   }, []);
 
-  // Lock body scroll when mobile drawer is open
   useEffect(() => {
     if (!mobileOpen) return;
     const prev = document.body.style.overflow;
@@ -139,43 +164,61 @@ export default function Navbar({ visible = true, hasSoundToggle = false }) {
                   onClick={() => setOpenDropdown(isOpen ? null : item.id)}
                 >
                   <span>{item.label}</span>
-                  <ChevronDown open={isOpen} />
+                  <ChevronDown
+                    size={13}
+                    strokeWidth={1.8}
+                    className={`vc-nav-chev ${isOpen ? "is-open" : ""}`}
+                    aria-hidden="true"
+                  />
                 </button>
 
                 <div
                   role="menu"
                   className={`vc-dropdown ${isOpen ? "is-open" : ""}`}
                 >
-                  {item.children.map((child) => (
-                    <Link
-                      key={child.to}
-                      to={child.to}
-                      role="menuitem"
-                      className={`vc-dropdown-item ${
-                        pathname === child.to ? "is-current" : ""
-                      }`}
-                    >
-                      <span className="vc-dropdown-label">{child.label}</span>
-                      <span className="vc-dropdown-desc">{child.desc}</span>
-                    </Link>
-                  ))}
+                  {item.children.map((child) => {
+                    const Icon = child.Icon;
+                    return (
+                      <Link
+                        key={child.to}
+                        to={child.to}
+                        role="menuitem"
+                        className={`vc-dropdown-item ${
+                          pathname === child.to ? "is-current" : ""
+                        }`}
+                      >
+                        <span className="vc-dropdown-icon" aria-hidden="true">
+                          <Icon size={15} strokeWidth={1.6} />
+                        </span>
+                        <span className="vc-dropdown-copy">
+                          <span className="vc-dropdown-label">{child.label}</span>
+                          <span className="vc-dropdown-desc">{child.desc}</span>
+                        </span>
+                      </Link>
+                    );
+                  })}
                 </div>
               </div>
             );
           })}
+
+          <ThemeToggleButton isDark={isDark} toggleTheme={toggleTheme} />
         </nav>
 
-        {/* Mobile Hamburger */}
-        <button
-          type="button"
-          className={`vc-burger ${mobileOpen ? "is-open" : ""}`}
-          aria-label={mobileOpen ? "Close menu" : "Open menu"}
-          aria-expanded={mobileOpen}
-          onClick={() => setMobileOpen((v) => !v)}
-        >
-          <span />
-          <span />
-        </button>
+        {/* Mobile Actions */}
+        <div className="vc-mobile-actions">
+          <ThemeToggleButton isDark={isDark} toggleTheme={toggleTheme} compact />
+          <button
+            type="button"
+            className={`vc-burger ${mobileOpen ? "is-open" : ""}`}
+            aria-label={mobileOpen ? "Close menu" : "Open menu"}
+            aria-expanded={mobileOpen}
+            onClick={() => setMobileOpen((v) => !v)}
+          >
+            <span />
+            <span />
+          </button>
+        </div>
       </header>
 
       {/* Mobile Drawer */}
@@ -209,22 +252,35 @@ export default function Navbar({ visible = true, hasSoundToggle = false }) {
                   onClick={() => toggleMobileGroup(item.id)}
                 >
                   <span>{item.label}</span>
-                  <ChevronDown open={expanded} />
+                  <ChevronDown
+                    size={18}
+                    strokeWidth={1.6}
+                    className={`vc-nav-chev ${expanded ? "is-open" : ""}`}
+                    aria-hidden="true"
+                  />
                 </button>
                 {expanded && (
                   <div className="vc-mobile-sub">
-                    {item.children.map((child) => (
-                      <Link
-                        key={child.to}
-                        to={child.to}
-                        className={`vc-mobile-sublink ${
-                          pathname === child.to ? "is-current" : ""
-                        }`}
-                      >
-                        <strong>{child.label}</strong>
-                        <span>{child.desc}</span>
-                      </Link>
-                    ))}
+                    {item.children.map((child) => {
+                      const Icon = child.Icon;
+                      return (
+                        <Link
+                          key={child.to}
+                          to={child.to}
+                          className={`vc-mobile-sublink ${
+                            pathname === child.to ? "is-current" : ""
+                          }`}
+                        >
+                          <span className="vc-dropdown-icon" aria-hidden="true">
+                            <Icon size={15} strokeWidth={1.6} />
+                          </span>
+                          <span>
+                            <strong>{child.label}</strong>
+                            <span>{child.desc}</span>
+                          </span>
+                        </Link>
+                      );
+                    })}
                   </div>
                 )}
               </div>
@@ -238,6 +294,17 @@ export default function Navbar({ visible = true, hasSoundToggle = false }) {
           >
             The Ledger
           </Link>
+          <button
+            type="button"
+            className="vc-mobile-theme-row"
+            onClick={toggleTheme}
+          >
+            <span>Theme</span>
+            <span className="vc-mobile-theme-pill">
+              {isDark ? <Sun size={14} strokeWidth={1.7} /> : <Moon size={14} strokeWidth={1.7} />}
+              <span>{isDark ? "Dark + Gold" : "Light + Gold"}</span>
+            </span>
+          </button>
         </nav>
       </div>
     </>

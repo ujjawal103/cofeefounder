@@ -22,7 +22,7 @@ export default function MenuInteraction() {
 
   return (
     <div className="fd-page">
-      <ClickSpark sparkColor="#6e4a29" sparkCount={10} sparkRadius={18} />
+      <ClickSpark sparkCount={10} sparkRadius={18} />
       <CustomCursor />
       <AmbientCanvas />
       <Navbar />
@@ -38,7 +38,7 @@ export default function MenuInteraction() {
             Compose your own <span className="fd-keyword">pour</span>.
           </h1>
           <p className="fd-ledger-sub">
-            Select an extraction base, pair a hand-entered botanical infusion, and choose your finish. Save your formula for our baristas to brew to order.
+            Select a culinary base, pair a hand-entered botanical infusion, and choose your finish. Save your formula for our hospitality team to prepare to order.
           </p>
         </section>
 

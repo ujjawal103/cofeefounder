@@ -28,7 +28,7 @@ export default function LedgerModal({ entry, onClose }) {
     >
       <div
         className="fd-modal-sheet"
-        style={{ background: entry.surface, "--card-tone": entry.tone }}
+        style={{ "--card-tone": entry.tone }}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="fd-modal-head">

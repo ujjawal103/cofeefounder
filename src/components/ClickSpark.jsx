@@ -1,13 +1,27 @@
 import { useEffect, useRef } from "react";
+import { useTheme } from "../hooks/useTheme.js";
 
 export default function ClickSpark({
-  sparkColor = "#6e4a29",
+  sparkColor,
   sparkCount = 10,
   sparkRadius = 18,
   duration = 420,
 }) {
   const canvasRef = useRef(null);
   const sparksRef = useRef([]);
+  const colorRef = useRef("#b68a36");
+  const { theme } = useTheme();
+
+  useEffect(() => {
+    if (sparkColor) {
+      colorRef.current = sparkColor;
+      return;
+    }
+    const token = getComputedStyle(document.documentElement)
+      .getPropertyValue("--color-primary")
+      .trim();
+    colorRef.current = token || (theme === "dark" ? "#d0a64e" : "#b68a36");
+  }, [sparkColor, theme]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -50,7 +64,7 @@ export default function ClickSpark({
         const x2 = s.x + Math.cos(s.angle) * (dist + len);
         const y2 = s.y + Math.sin(s.angle) * (dist + len);
 
-        ctx.strokeStyle = sparkColor;
+        ctx.strokeStyle = colorRef.current;
         ctx.globalAlpha = 1 - eased;
         ctx.lineWidth = 1.4;
         ctx.beginPath();
@@ -72,7 +86,7 @@ export default function ClickSpark({
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointerdown", onPointerDown);
     };
-  }, [sparkColor, sparkCount, sparkRadius, duration]);
+  }, [sparkCount, sparkRadius, duration]);
 
   return <canvas ref={canvasRef} className="fd-spark-canvas" aria-hidden="true" />;
 }

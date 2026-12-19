@@ -1,0 +1,222 @@
+/* ==========================================================================
+   VEDACHAL — Centralized Global Design Tokens & Theme System
+   Light + Gold (default) | Dark + Gold
+   ========================================================================== */
+
+@import "tailwindcss/theme.css";
+@import "tailwindcss/utilities.css";
+
+@theme inline {
+  --color-vd-bg: var(--color-background);
+  --color-vd-surface: var(--color-surface);
+  --color-vd-elevated: var(--color-surface-elevated);
+  --color-vd-primary: var(--color-primary);
+  --color-vd-primary-hover: var(--color-primary-hover);
+  --color-vd-secondary: var(--color-secondary);
+  --color-vd-text: var(--color-text);
+  --color-vd-muted: var(--color-text-muted);
+  --color-vd-border: var(--color-border);
+  --color-accent: var(--color-primary);
+  --font-serif: var(--font-display);
+  --font-sans: var(--font-body);
+}
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Core Brand Palette — Light + Gold (Default) */
+  --color-background: #faf8f2;
+  --color-surface: #f2eee3;
+  --color-surface-elevated: #ffffff;
+  --color-primary: #b68a36;
+  --color-primary-hover: #96702a;
+  --color-primary-contrast: #ffffff;
+  --color-primary-soft: rgba(182, 138, 54, 0.12);
+  --color-primary-border: rgba(182, 138, 54, 0.45);
+  --color-primary-glow: rgba(182, 138, 54, 0.85);
+  --color-primary-glow-soft: rgba(182, 138, 54, 0.32);
+  --color-secondary: #d6b66c;
+
+  /* Typography */
+  --color-text: #25231e;
+  --color-text-strong: #151411;
+  --color-text-secondary: rgba(37, 35, 30, 0.8);
+  --color-text-muted: #777064;
+  --color-text-subtle: rgba(37, 35, 30, 0.52);
+
+  /* Borders & Rules */
+  --color-border: #e4dccb;
+  --color-border-strong: rgba(37, 35, 30, 0.22);
+  --color-border-subtle: rgba(37, 35, 30, 0.08);
+
+  /* Surfaces, Overlays & Framing */
+  --color-header-bg: rgba(250, 248, 242, 0.88);
+  --color-dropdown-bg: rgba(255, 255, 255, 0.98);
+  --color-drawer-bg: rgba(250, 248, 242, 0.98);
+  --color-gate-bg: rgba(250, 248, 242, 0.95);
+  --color-mat: #eae4d6;
+  --color-artboard: #f5f1e7;
+  --color-media-fallback: #171511;
+  --color-overlay: rgba(21, 20, 17, 0.56);
+  --color-image-scrim: linear-gradient(to top, rgba(21, 20, 17, 0.72) 0%, transparent 48%);
+  --color-image-caption: rgba(250, 248, 242, 0.88);
+
+  /* Footer (anchored dark luxury band in both themes) */
+  --color-footer-bg: #151411;
+  --color-footer-text: #f5f0e5;
+  --color-footer-muted: rgba(245, 240, 229, 0.7);
+  --color-footer-border: rgba(245, 240, 229, 0.14);
+  --color-footer-pill-border: rgba(245, 240, 229, 0.22);
+  --color-footer-mark-opacity: 0.12;
+
+  /* Controls & Forms */
+  --color-btn-bg: rgba(255, 255, 255, 0.92);
+  --color-btn-hover-bg: #b68a36;
+  --color-btn-hover-text: #ffffff;
+  --color-input-bg: #ffffff;
+  --color-input-border: #d8ceb8;
+  --color-focus-ring: rgba(182, 138, 54, 0.2);
+  --color-error: #a12e2e;
+
+  /* Cards & Shadows */
+  --color-card-tint-mix: 7%;
+  --color-shadow: rgba(37, 35, 30, 0.14);
+  --color-shadow-strong: rgba(21, 20, 17, 0.26);
+  --color-shadow-modal: rgba(21, 20, 17, 0.4);
+
+  /* Custom Cursor */
+  --color-cursor-bg: #25231e;
+  --color-cursor-border: #faf8f2;
+  --color-cursor-active-bg: rgba(182, 138, 54, 0.2);
+
+  /* Gradients */
+  --gradient-gold: linear-gradient(135deg, #b68a36 0%, #d6b66c 100%);
+  --gradient-ornament-left: linear-gradient(to right, transparent, rgba(182, 138, 54, 0.75));
+  --gradient-ornament-right: linear-gradient(to left, transparent, rgba(182, 138, 54, 0.75));
+
+  /* Typography Families */
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-body: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+
+  /* Radii & Motion */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-pill: 999px;
+  --transition-theme: 0.3s ease;
+  --transition-fast: 0.22s ease;
+
+  /* Backwards-compatible aliases used by existing rules */
+  --bg: var(--color-background);
+  --ink: var(--color-text);
+  --accent: var(--color-primary);
+  --accent-soft: var(--color-primary-soft);
+  --mat: var(--color-mat);
+  --line: var(--color-border);
+  --muted: var(--color-text-muted);
+  --serif: var(--font-display);
+  --sans: var(--font-body);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Core Brand Palette — Dark + Gold */
+  --color-background: #151411;
+  --color-surface: #201e19;
+  --color-surface-elevated: #29261f;
+  --color-primary: #d0a64e;
+  --color-primary-hover: #e2bd6e;
+  --color-primary-contrast: #151411;
+  --color-primary-soft: rgba(208, 166, 78, 0.14);
+  --color-primary-border: rgba(208, 166, 78, 0.48);
+  --color-primary-glow: rgba(226, 189, 110, 0.9);
+  --color-primary-glow-soft: rgba(208, 166, 78, 0.34);
+  --color-secondary: #b99143;
+
+  /* Typography */
+  --color-text: #f5f0e5;
+  --color-text-strong: #faf6ed;
+  --color-text-secondary: rgba(245, 240, 229, 0.84);
+  --color-text-muted: #aaa18f;
+  --color-text-subtle: rgba(245, 240, 229, 0.56);
+
+  /* Borders & Rules */
+  --color-border: #393327;
+  --color-border-strong: rgba(245, 240, 229, 0.24);
+  --color-border-subtle: rgba(245, 240, 229, 0.08);
+
+  /* Surfaces, Overlays & Framing */
+  --color-header-bg: rgba(21, 20, 17, 0.88);
+  --color-dropdown-bg: rgba(32, 30, 25, 0.98);
+  --color-drawer-bg: rgba(21, 20, 17, 0.98);
+  --color-gate-bg: rgba(21, 20, 17, 0.96);
+  --color-mat: #1c1a15;
+  --color-artboard: #26231c;
+  --color-media-fallback: #0f0e0b;
+  --color-overlay: rgba(8, 7, 5, 0.72);
+  --color-image-scrim: linear-gradient(to top, rgba(15, 14, 11, 0.82) 0%, transparent 50%);
+  --color-image-caption: rgba(245, 240, 229, 0.88);
+
+  /* Footer */
+  --color-footer-bg: #0f0e0b;
+  --color-footer-text: #f5f0e5;
+  --color-footer-muted: rgba(245, 240, 229, 0.68);
+  --color-footer-border: rgba(208, 166, 78, 0.16);
+  --color-footer-pill-border: rgba(245, 240, 229, 0.2);
+  --color-footer-mark-opacity: 0.1;
+
+  /* Controls & Forms */
+  --color-btn-bg: rgba(41, 38, 31, 0.88);
+  --color-btn-hover-bg: #d0a64e;
+  --color-btn-hover-text: #151411;
+  --color-input-bg: #201e19;
+  --color-input-border: #443d2f;
+  --color-focus-ring: rgba(208, 166, 78, 0.24);
+  --color-error: #e06c6c;
+
+  /* Cards & Shadows */
+  --color-card-tint-mix: 12%;
+  --color-shadow: rgba(0, 0, 0, 0.42);
+  --color-shadow-strong: rgba(0, 0, 0, 0.58);
+  --color-shadow-modal: rgba(0, 0, 0, 0.72);
+
+  /* Custom Cursor */
+  --color-cursor-bg: #d0a64e;
+  --color-cursor-border: #151411;
+  --color-cursor-active-bg: rgba(208, 166, 78, 0.24);
+
+  /* Gradients */
+  --gradient-gold: linear-gradient(135deg, #d0a64e 0%, #e2bd6e 100%);
+  --gradient-ornament-left: linear-gradient(to right, transparent, rgba(208, 166, 78, 0.8));
+  --gradient-ornament-right: linear-gradient(to left, transparent, rgba(208, 166, 78, 0.8));
+
+  /* Aliases */
+  --bg: var(--color-background);
+  --ink: var(--color-text);
+  --accent: var(--color-primary);
+  --accent-soft: var(--color-primary-soft);
+  --mat: var(--color-mat);
+  --line: var(--color-border);
+  --muted: var(--color-text-muted);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-background);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-primary);
+}

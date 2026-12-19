@@ -40,7 +40,7 @@ const SECTIONS = [
     id: "cancellations",
     title: "Cancellations",
     paragraphs: [
-      "Orders or reservations may be cancelled before preparation, roasting, or committed project work has commenced. Once perishable items are prepared or bespoke work is underway, cancellation eligibility is evaluated based on committed resources and progress completed.",
+      "Orders or reservations may be cancelled before preparation, production, or committed project work has commenced. Once perishable items are prepared or bespoke work is underway, cancellation eligibility is evaluated based on committed resources and progress completed.",
     ],
   },
   {
@@ -59,7 +59,7 @@ const SECTIONS = [
     bullets: [
       "Third-party fees, platform charges, and payment gateway processing fees;",
       "Software licenses, subscriptions, domain registrations, or hosting costs;",
-      "Opened or perishable roasted coffee lots, botanicals, and prepared food items;",
+      "Opened or perishable specialty lots, botanicals, and prepared food items;",
       "Custom development, research, or creative resources already committed on your behalf.",
     ],
   },

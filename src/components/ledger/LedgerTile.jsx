@@ -17,7 +17,7 @@ export default function LedgerTile({ entry, onOpen }) {
       onClick={() => onOpen(entry)}
       onPointerMove={onPointerMove}
       onPointerLeave={onPointerLeave}
-      style={{ "--tile-tone": entry.tone, "--tile-surface": entry.surface }}
+      style={{ "--tile-tone": entry.tone, "--card-tone": entry.tone }}
     >
       <div className="fd-bento-top">
         <span className="fd-bento-cat">{entry.category}</span>

@@ -1,5 +1,31 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
+import { useTheme } from "../hooks/useTheme.js";
+
+const THEME_PALETTES = {
+  light: {
+    paper: [0.98, 0.973, 0.949],      // #FAF8F2
+    wash: [0.949, 0.933, 0.89],       // #F2EEE3
+    accent: [0.714, 0.541, 0.212],    // #B68A36
+    lineStrength: 0.055,
+    rippleLineStrength: 0.095,
+    glowStrength: 0.035,
+    grainStrength: 0.011,
+    particleColor: 0xb68a36,
+    particleOpacity: 0.22,
+  },
+  dark: {
+    paper: [0.082, 0.078, 0.067],     // #151411
+    wash: [0.125, 0.118, 0.098],      // #201E19
+    accent: [0.816, 0.651, 0.306],    // #D0A64E
+    lineStrength: 0.07,
+    rippleLineStrength: 0.18,
+    glowStrength: 0.065,
+    grainStrength: 0.016,
+    particleColor: 0xd0a64e,
+    particleOpacity: 0.28,
+  },
+};
 
 const BG_VERT = /* glsl */ `
   varying vec2 vUv;
@@ -16,6 +42,13 @@ const BG_FRAG = /* glsl */ `
   uniform float uTime;
   uniform float uScroll;
   uniform vec2 uPointer;
+  uniform vec3 uPaper;
+  uniform vec3 uWash;
+  uniform vec3 uAccent;
+  uniform float uLineStrength;
+  uniform float uRippleLineStrength;
+  uniform float uGlowStrength;
+  uniform float uGrainStrength;
 
   float hash(vec2 p) {
     return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
@@ -54,20 +87,16 @@ const BG_FRAG = /* glsl */ `
     vec2 q = p + (p - mp) * ripple * 0.14;
     float n = fbm(q * 2.6 + vec2(uTime * 0.02, uScroll * 0.00025));
 
-    // Delicate architectural topographic contour lines on gallery white
+    // Delicate architectural topographic contour lines reactive to theme
     float h = n * 6.5 + ripple * 0.65 - uTime * 0.02;
     float line = smoothstep(0.47, 0.5, abs(fract(h) - 0.5));
 
-    vec3 paper = vec3(1.0, 1.0, 1.0);
-    vec3 warmWash = vec3(0.972, 0.960, 0.945);
-    vec3 bronze = vec3(0.431, 0.290, 0.161);
+    vec3 col = mix(uPaper, uWash, smoothstep(0.25, 0.85, n) * 0.9);
+    col = mix(col, uAccent, line * (uLineStrength + ripple * uRippleLineStrength));
+    col = mix(col, uAccent, ripple * uGlowStrength);
 
-    vec3 col = mix(paper, warmWash, smoothstep(0.25, 0.85, n) * 0.85);
-    col = mix(col, bronze, line * (0.045 + ripple * 0.085));
-    col = mix(col, bronze, ripple * 0.028);
-
-    // Extremely fine paper grain
-    col += (hash(vUv * uRes + fract(uTime) * 10.0) - 0.5) * 0.012;
+    // Extremely fine archival grain
+    col += (hash(vUv * uRes + fract(uTime) * 10.0) - 0.5) * uGrainStrength;
 
     gl_FragColor = vec4(col, 1.0);
   }
@@ -75,11 +104,37 @@ const BG_FRAG = /* glsl */ `
 
 export default function AmbientCanvas() {
   const canvasRef = useRef(null);
+  const shaderMatRef = useRef(null);
+  const pointsMatRef = useRef(null);
+  const targetPaletteRef = useRef(THEME_PALETTES.light);
+  const { theme } = useTheme();
+
+  // Keep target palette updated without recreating the Three.js scene
+  useEffect(() => {
+    const next = THEME_PALETTES[theme] || THEME_PALETTES.light;
+    targetPaletteRef.current = next;
+
+    // Immediate update for reduced-motion users
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced && shaderMatRef.current && pointsMatRef.current) {
+      const u = shaderMatRef.current.uniforms;
+      u.uPaper.value.set(...next.paper);
+      u.uWash.value.set(...next.wash);
+      u.uAccent.value.set(...next.accent);
+      u.uLineStrength.value = next.lineStrength;
+      u.uRippleLineStrength.value = next.rippleLineStrength;
+      u.uGlowStrength.value = next.glowStrength;
+      u.uGrainStrength.value = next.grainStrength;
+      pointsMatRef.current.color.setHex(next.particleColor);
+      pointsMatRef.current.opacity = next.particleOpacity;
+    }
+  }, [theme]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
+    const initial = targetPaletteRef.current;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let renderer;
     try {
@@ -109,13 +164,21 @@ export default function AmbientCanvas() {
         uTime: { value: 0 },
         uScroll: { value: 0 },
         uPointer: { value: new THREE.Vector2(0.5, 0.5) },
+        uPaper: { value: new THREE.Color(...initial.paper) },
+        uWash: { value: new THREE.Color(...initial.wash) },
+        uAccent: { value: new THREE.Color(...initial.accent) },
+        uLineStrength: { value: initial.lineStrength },
+        uRippleLineStrength: { value: initial.rippleLineStrength },
+        uGlowStrength: { value: initial.glowStrength },
+        uGrainStrength: { value: initial.grainStrength },
       },
     });
+    shaderMatRef.current = mat;
 
     const geo = new THREE.PlaneGeometry(2, 2);
     scene.add(new THREE.Mesh(geo, mat));
 
-    // Subtle floating bronze dust motes
+    // Subtle floating metallic gold dust motes
     const ptScene = new THREE.Scene();
     const ptCam = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 20);
     ptCam.position.z = 5;
@@ -132,16 +195,18 @@ export default function AmbientCanvas() {
     const ptGeo = new THREE.BufferGeometry();
     ptGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
     const ptMat = new THREE.PointsMaterial({
-      color: 0x6e4a29,
+      color: initial.particleColor,
       size: 0.032,
       transparent: true,
-      opacity: 0.22,
+      opacity: initial.particleOpacity,
       depthWrite: false,
     });
+    pointsMatRef.current = ptMat;
     const points = new THREE.Points(ptGeo, ptMat);
     ptScene.add(points);
 
     const pointerTarget = new THREE.Vector2(0.5, 0.5);
+    const tempColor = new THREE.Color();
     const onMove = (e) => {
       pointerTarget.set(e.clientX / window.innerWidth, 1 - e.clientY / window.innerHeight);
     };
@@ -153,24 +218,25 @@ export default function AmbientCanvas() {
       mat.uniforms.uRes.value.set(w, h);
       ptCam.aspect = w / h;
       ptCam.updateProjectionMatrix();
+      if (reduced) draw(0);
     };
 
-    resize();
-    window.addEventListener("resize", resize);
-    window.addEventListener("pointermove", onMove, { passive: true });
-
     let raf = 0;
-    let start = performance.now();
+    const start = performance.now();
     let smoothScroll = window.scrollY;
     renderer.autoClear = false;
 
-    const draw = (t) => {
+    function draw(t) {
       mat.uniforms.uTime.value = t;
       renderer.clear();
       renderer.render(scene, cam);
       renderer.clearDepth();
       renderer.render(ptScene, ptCam);
-    };
+    }
+
+    resize();
+    window.addEventListener("resize", resize);
+    window.addEventListener("pointermove", onMove, { passive: true });
 
     if (reduced) {
       draw(0);
@@ -181,6 +247,23 @@ export default function AmbientCanvas() {
         smoothScroll += (window.scrollY - smoothScroll) * 0.08;
         mat.uniforms.uScroll.value = smoothScroll;
         mat.uniforms.uPointer.value.lerp(pointerTarget, 0.06);
+
+        // Smoothly interpolate theme colors in shader without rebuilding renderer
+        const p = targetPaletteRef.current;
+        const u = mat.uniforms;
+        tempColor.setRGB(...p.paper);
+        u.uPaper.value.lerp(tempColor, 0.08);
+        tempColor.setRGB(...p.wash);
+        u.uWash.value.lerp(tempColor, 0.08);
+        tempColor.setRGB(...p.accent);
+        u.uAccent.value.lerp(tempColor, 0.08);
+        u.uLineStrength.value += (p.lineStrength - u.uLineStrength.value) * 0.08;
+        u.uRippleLineStrength.value += (p.rippleLineStrength - u.uRippleLineStrength.value) * 0.08;
+        u.uGlowStrength.value += (p.glowStrength - u.uGlowStrength.value) * 0.08;
+        u.uGrainStrength.value += (p.grainStrength - u.uGrainStrength.value) * 0.08;
+        tempColor.setHex(p.particleColor);
+        ptMat.color.lerp(tempColor, 0.08);
+        ptMat.opacity += (p.particleOpacity - ptMat.opacity) * 0.08;
 
         for (let i = 0; i < count; i++) {
           const yIdx = i * 3 + 1;
