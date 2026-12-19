@@ -137,10 +137,10 @@ export default function OptionWheel({ items }) {
             })}
           </div>
 
-          {/* Right Wheel — Specimen Visual Cards */}
+          {/* Right Wheel — Specimen Visual Cards (counter-rotating) */}
           <div className="fd-wheel-col fd-wheel-col--right" aria-hidden="true">
             {items.map((item, idx) => {
-              const delta = idx - floatIndex;
+              const delta = floatIndex - idx;
               if (Math.abs(delta) > 4.2) return null;
 
               const abs = Math.abs(delta);

@@ -1,42 +1,35 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
+import ScrollToTop from "./components/ScrollToTop.jsx";
 import Home from "./pages/Home.jsx";
+import Menu from "./pages/Menu.jsx";
+import MenuInteraction from "./pages/MenuInteraction.jsx";
 import Ledger from "./pages/Ledger.jsx";
-import PolicyPage from "./pages/PolicyPage.jsx";
+import VipBooking from "./pages/VipBooking.jsx";
+import TableBooking from "./pages/TableBooking.jsx";
+import PremiumCafe from "./pages/PremiumCafe.jsx";
+import FineDine from "./pages/FineDine.jsx";
+import TermsAndServices from "./pages/TermsAndServices.jsx";
+import RefundAndReturn from "./pages/RefundAndReturn.jsx";
+import PrivacyPolicy from "./pages/PrivacyPolicy.jsx";
+import NotFound from "./pages/NotFound.jsx";
 
 export default function App() {
   return (
     <BrowserRouter>
+      <ScrollToTop />
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/menu" element={<Menu />} />
+        <Route path="/menu-interaction" element={<MenuInteraction />} />
         <Route path="/ledger" element={<Ledger />} />
-        <Route
-          path="/terms-and-services"
-          element={
-            <PolicyPage
-              title="Terms and Services"
-              summary="Access to Foundré digital experiences, ingredient archives, and retail offerings is governed by our standard service terms. All editorial content, photography, and specimen documentation belong to Foundré."
-            />
-          }
-        />
-        <Route
-          path="/refund-and-return"
-          element={
-            <PolicyPage
-              title="Refund and Return"
-              summary="Because roasted coffee and botanical infusions are perishable, unopened retail tins may be exchanged within 7 days of delivery. Contact our brew bar team with your batch reference for assistance."
-            />
-          }
-        />
-        <Route
-          path="/privacy-policy"
-          element={
-            <PolicyPage
-              title="Privacy Policy"
-              summary="We collect only the information needed to fulfill orders, respond to inquiries, and maintain site functionality. We never sell or trade personal details with third parties."
-            />
-          }
-        />
-        <Route path="*" element={<Home />} />
+        <Route path="/reservation/vip" element={<VipBooking />} />
+        <Route path="/reservation/table" element={<TableBooking />} />
+        <Route path="/franchise/premium-cafe" element={<PremiumCafe />} />
+        <Route path="/franchise/fine-dine" element={<FineDine />} />
+        <Route path="/terms-and-services" element={<TermsAndServices />} />
+        <Route path="/refund-and-return" element={<RefundAndReturn />} />
+        <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>
   );

@@ -1,9 +1,14 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import AmbientCanvas from "../components/AmbientCanvas.jsx";
 import ClickSpark from "../components/ClickSpark.jsx";
 import CustomCursor from "../components/CustomCursor.jsx";
-import OptionWheel from "../components/OptionWheel.jsx";
+import Navbar from "../components/Navbar.jsx";
+import OrnamentRule from "../components/OrnamentRule.jsx";
+import SiteFooter from "../components/SiteFooter.jsx";
+import EntryGate from "../components/home/EntryGate.jsx";
+import OptionWheel from "../components/home/OptionWheel.jsx";
+import SoundToggle from "../components/home/SoundToggle.jsx";
 import { INGREDIENTS } from "../data/ingredients.js";
 
 import brewBarImg from "../assets/brew-bar.jpg";
@@ -38,56 +43,6 @@ const GALLERY_ITEMS = [
   },
 ];
 
-function OrnamentRule() {
-  return (
-    <div className="fd-ornament" aria-hidden="true">
-      <span className="fd-ornament-line fd-ornament-line--left" />
-      <span className="fd-ornament-diamond" />
-      <span className="fd-ornament-line fd-ornament-line--right" />
-    </div>
-  );
-}
-
-function VolumeIcon({ muted }) {
-  if (muted) {
-    return (
-      <svg
-        width="20"
-        height="20"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <path d="M15 8a5 5 0 0 1 1.912 4.934m-1.377 2.602a5 5 0 0 1 -.535 .464" />
-        <path d="M17.7 5a9 9 0 0 1 2.362 11.086m-1.676 2.299a9 9 0 0 1 -.686 .615" />
-        <path d="M9.069 5.054l.431 -.554a.8 .8 0 0 1 1.5 .5v2m0 4v8a.8 .8 0 0 1 -1.5 .5l-3.5 -4.5h-2a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h2l1.294 -1.664" />
-        <path d="M3 3l18 18" />
-      </svg>
-    );
-  }
-  return (
-    <svg
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M15 8a5 5 0 0 1 0 8" />
-      <path d="M17.7 5a9 9 0 0 1 0 14" />
-      <path d="M6 15h-2a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h2l3.5 -4.5a.8 .8 0 0 1 1.5 .5v14a.8 .8 0 0 1 -1.5 .5l-3.5 -4.5" />
-    </svg>
-  );
-}
-
 function InstagramIcon() {
   return (
     <svg
@@ -110,15 +65,11 @@ function InstagramIcon() {
 
 export default function Home() {
   const [entered, setEntered] = useState(false);
-  const [muted, setMuted] = useState(true);
   const [specimenIdx, setSpecimenIdx] = useState(0);
   const [heroScroll, setHeroScroll] = useState(0);
-  const audioCtxRef = useRef(null);
-  const gainRef = useRef(null);
 
   const activeSpecimen = FEATURED_SPECIMENS[specimenIdx];
 
-  /* lock scroll until gate dismissed */
   useEffect(() => {
     document.body.style.overflow = entered ? "" : "hidden";
     return () => {
@@ -126,14 +77,11 @@ export default function Home() {
     };
   }, [entered]);
 
-  /* subtle scroll parallax for hero/feature images */
   useEffect(() => {
     let raf = 0;
     const onScroll = () => {
       cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        setHeroScroll(window.scrollY);
-      });
+      raf = requestAnimationFrame(() => setHeroScroll(window.scrollY));
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
@@ -142,7 +90,6 @@ export default function Home() {
     };
   }, []);
 
-  /* reveal on scroll */
   useEffect(() => {
     if (!entered) return;
     const targets = document.querySelectorAll("[data-reveal]");
@@ -161,68 +108,9 @@ export default function Home() {
     return () => io.disconnect();
   }, [entered]);
 
-  /* gentle ambient Web Audio room tone (no external mp3 required) */
-  const ensureAudio = () => {
-    if (audioCtxRef.current) return audioCtxRef.current;
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextClass) return null;
-
-    const ctx = new AudioContextClass();
-    const master = ctx.createGain();
-    master.gain.value = 0.0;
-    master.connect(ctx.destination);
-
-    // Warm low harmonic pad (very subtle)
-    const freqs = [110, 164.81, 220];
-    freqs.forEach((f, idx) => {
-      const osc = ctx.createOscillator();
-      const filter = ctx.createBiquadFilter();
-      const g = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.value = f;
-      filter.type = "lowpass";
-      filter.frequency.value = 340;
-      g.gain.value = idx === 0 ? 0.035 : 0.015;
-      osc.connect(filter);
-      filter.connect(g);
-      g.connect(master);
-      osc.start();
-    });
-
-    audioCtxRef.current = ctx;
-    gainRef.current = master;
-    return ctx;
-  };
-
-  useEffect(() => {
-    return () => {
-      if (audioCtxRef.current) {
-        audioCtxRef.current.close().catch(() => {});
-      }
-    };
-  }, []);
-
-  const toggleSound = () => {
-    const nextMuted = !muted;
-    setMuted(nextMuted);
-    const ctx = ensureAudio();
-    if (!ctx || !gainRef.current) return;
-    if (ctx.state === "suspended") ctx.resume().catch(() => {});
-    const now = ctx.currentTime;
-    gainRef.current.gain.cancelScheduledValues(now);
-    gainRef.current.gain.linearRampToValueAtTime(nextMuted ? 0.0 : 0.55, now + 0.45);
-  };
-
   const enterSite = () => {
     setEntered(true);
     window.scrollTo(0, 0);
-  };
-
-  const onGateKeyDown = (e) => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      enterSite();
-    }
   };
 
   const heroParallax = Math.min(heroScroll * 0.14, 90);
@@ -232,54 +120,10 @@ export default function Home() {
       <ClickSpark sparkColor="#6e4a29" sparkCount={10} sparkRadius={18} />
       <CustomCursor />
       <AmbientCanvas />
+      <SoundToggle />
+      <Navbar visible={entered} hasSoundToggle />
+      <EntryGate entered={entered} onEnter={enterSite} />
 
-      {/* ----- Floating sound toggle ----- */}
-      <button
-        type="button"
-        className="fd-sound-btn"
-        onClick={toggleSound}
-        aria-label={muted ? "Play ambient sound" : "Mute ambient sound"}
-        aria-pressed={muted}
-      >
-        <VolumeIcon muted={muted} />
-      </button>
-
-      {/* ----- Minimal top bar ----- */}
-      <header className={`fd-topbar ${entered ? "is-in" : ""}`}>
-        <Link to="/" className="fd-topbar-brand">
-          Foundré
-        </Link>
-        <nav className="fd-topbar-nav" aria-label="Primary">
-          <Link to="/ledger" className="fd-topbar-link">
-            The Ledger
-          </Link>
-        </nav>
-      </header>
-
-      {/* ----- Entry Gate ----- */}
-      <div
-        role="button"
-        tabIndex={entered ? -1 : 0}
-        aria-label="Enter site"
-        aria-hidden={entered}
-        className={`fd-gate ${entered ? "is-gone" : ""}`}
-        onClick={enterSite}
-        onKeyDown={onGateKeyDown}
-      >
-        <div className="fd-gate-inner">
-          <div className="fd-gate-mark">
-            <span className="fd-gate-wordmark">Foundré</span>
-            <span className="fd-gate-submark" aria-hidden="true">
-              <span className="fd-gate-rule" />
-              <span className="fd-gate-dot" />
-              <span className="fd-gate-rule" />
-            </span>
-          </div>
-          <p className="fd-gate-cta">Tap to enter</p>
-        </div>
-      </div>
-
-      {/* ----- Main content ----- */}
       <main className={`fd-main ${entered ? "is-in" : ""}`}>
         {/* 0. Split 50/50 Hero */}
         <section className="fd-hero">
@@ -313,8 +157,8 @@ export default function Home() {
               <div className="fd-hero-meta">
                 <span className="fd-hero-scroll-hint">Scroll to explore</span>
                 <span className="fd-hero-meta-rule" aria-hidden="true" />
-                <Link to="/ledger" className="fd-hero-meta-link">
-                  24 Specimens
+                <Link to="/menu" className="fd-hero-meta-link">
+                  Explore Menu
                 </Link>
               </div>
             </div>
@@ -323,7 +167,7 @@ export default function Home() {
           <div className="fd-hero-right">
             <img
               src={brewBarImg}
-              alt="Two baristas at the sculptural stainless steel Foundré brew bar"
+              alt="Two baristas at the sculptural stainless steel VEDACHAL brew bar"
               className="fd-hero-img"
               style={{ transform: `translate3d(0, ${heroParallax}px, 0) scale(1.08)` }}
             />
@@ -335,7 +179,7 @@ export default function Home() {
           </div>
         </section>
 
-        {/* I. Sticky Dual Arc-Curved Option Wheel */}
+        {/* I. Sticky Dual Counter-Rotating Option Wheel */}
         <OptionWheel items={INGREDIENTS} />
 
         {/* Feature Split: Botanical Specimen Showcase */}
@@ -453,13 +297,13 @@ export default function Home() {
           <div className="fd-study-right">
             <div className="fd-artboard" data-reveal>
               <div className="fd-artboard-top">
-                <span>FOUNDRÉ ARCHIVE</span>
+                <span>VEDACHAL ARCHIVE</span>
                 <span>STUDY 001</span>
               </div>
               <div className="fd-artboard-frame">
                 <img
                   src={studyArtImg}
-                  alt="Each of our ingredients has a resume — Foundré ingredient study 001"
+                  alt="Each of our ingredients has a resume — VEDACHAL ingredient study 001"
                   loading="lazy"
                 />
               </div>
@@ -479,7 +323,7 @@ export default function Home() {
           <div className="fd-quote-inner" data-reveal>
             <OrnamentRule />
             <blockquote className="fd-quote-text">
-              “Calling <span className="fd-quote-brand">Foundré</span> a coffee shop{" "}
+              “Calling <span className="fd-quote-brand">VEDACHAL</span> a coffee shop{" "}
               <br className="fd-br-desktop" />
               is like calling an Aston Martin{" "}
               <br className="fd-br-desktop" />
@@ -506,7 +350,7 @@ export default function Home() {
               href="https://www.instagram.com/foundre.experience"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Follow Foundré on Instagram, @foundre.experience"
+              aria-label="Follow VEDACHAL on Instagram"
               className="fd-insta-pill"
             >
               <span className="fd-insta-pill-icon">
@@ -514,7 +358,7 @@ export default function Home() {
               </span>
               <span className="fd-insta-pill-copy">
                 <span className="fd-insta-pill-label">Follow us on Instagram</span>
-                <span className="fd-insta-pill-handle">@foundre.experience</span>
+                <span className="fd-insta-pill-handle">@vedachal.experience</span>
               </span>
               <span className="fd-insta-pill-arrow" aria-hidden="true">
                 →
@@ -546,28 +390,7 @@ export default function Home() {
         </section>
       </main>
 
-      {/* ----- Solid Black Footer ----- */}
-      <footer className="fd-footer">
-        <div className="fd-footer-mark" aria-hidden="true">
-          Foundré
-        </div>
-        <div className="fd-footer-bar">
-          <p>© 2026 Foundré. All rights reserved.</p>
-          <nav aria-label="Policies">
-            <ul className="fd-footer-pills">
-              <li>
-                <Link to="/terms-and-services">Terms and Services</Link>
-              </li>
-              <li>
-                <Link to="/refund-and-return">Refund and Return</Link>
-              </li>
-              <li>
-                <Link to="/privacy-policy">Privacy Policy</Link>
-              </li>
-            </ul>
-          </nav>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }
