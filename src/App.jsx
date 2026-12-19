@@ -1,5 +1,8 @@
-import { BrowserRouter, Route, Routes } from "react-router-dom";
-import ScrollToTop from "./components/ScrollToTop.jsx";
+
+import { createBrowserRouter, RouterProvider } from "react-router-dom";
+
+import PageTransition from "./components/PageTransition.jsx";
+
 import Home from "./pages/Home.jsx";
 import Menu from "./pages/Menu.jsx";
 import MenuInteraction from "./pages/MenuInteraction.jsx";
@@ -13,24 +16,26 @@ import RefundAndReturn from "./pages/RefundAndReturn.jsx";
 import PrivacyPolicy from "./pages/PrivacyPolicy.jsx";
 import NotFound from "./pages/NotFound.jsx";
 
+const router = createBrowserRouter([
+  {
+    element: <PageTransition />,
+    children: [
+      { path: "/", element: <Home /> },
+      { path: "/menu", element: <Menu /> },
+      { path: "/menu-interaction", element: <MenuInteraction /> },
+      { path: "/ledger", element: <Ledger /> },
+      { path: "/reservation/vip", element: <VipBooking /> },
+      { path: "/reservation/table", element: <TableBooking /> },
+      { path: "/franchise/premium-cafe", element: <PremiumCafe /> },
+      { path: "/franchise/fine-dine", element: <FineDine /> },
+      { path: "/terms-and-services", element: <TermsAndServices /> },
+      { path: "/refund-and-return", element: <RefundAndReturn /> },
+      { path: "/privacy-policy", element: <PrivacyPolicy /> },
+      { path: "*", element: <NotFound /> },
+    ],
+  },
+]);
+
 export default function App() {
-  return (
-    <BrowserRouter>
-      <ScrollToTop />
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/menu" element={<Menu />} />
-        <Route path="/menu-interaction" element={<MenuInteraction />} />
-        <Route path="/ledger" element={<Ledger />} />
-        <Route path="/reservation/vip" element={<VipBooking />} />
-        <Route path="/reservation/table" element={<TableBooking />} />
-        <Route path="/franchise/premium-cafe" element={<PremiumCafe />} />
-        <Route path="/franchise/fine-dine" element={<FineDine />} />
-        <Route path="/terms-and-services" element={<TermsAndServices />} />
-        <Route path="/refund-and-return" element={<RefundAndReturn />} />
-        <Route path="/privacy-policy" element={<PrivacyPolicy />} />
-        <Route path="*" element={<NotFound />} />
-      </Routes>
-    </BrowserRouter>
-  );
+  return <RouterProvider router={router} />;
 }
