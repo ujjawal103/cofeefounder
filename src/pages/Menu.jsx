@@ -1,45 +1,37 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import AmbientCanvas from "../components/AmbientCanvas.jsx";
 import ClickSpark from "../components/ClickSpark.jsx";
 import CustomCursor from "../components/CustomCursor.jsx";
 import Navbar from "../components/Navbar.jsx";
 import SiteFooter from "../components/SiteFooter.jsx";
-import MenuCard from "../components/menu/MenuCard.jsx";
-import { getMenu } from "../services/menuService.js";
+import AllMenuRows, { ALL_MENU_DISHES } from "../components/menu/AllMenuRows.jsx";
+import MenuHero from "../components/menu/MenuHero.jsx";
 
 export default function Menu() {
-  const [categories, setCategories] = useState(["All"]);
-  const [items, setItems] = useState([]);
+  const prefersReduced = useReducedMotion();
   const [category, setCategory] = useState("All");
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(null);
-  const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    let active = true;
-    getMenu().then((data) => {
-      if (!active) return;
-      setCategories(data.categories);
-      setItems(data.items);
-      setLoading(false);
-    });
-    return () => {
-      active = false;
-    };
+  const categories = useMemo(() => {
+    const unique = Array.from(new Set(ALL_MENU_DISHES.map((d) => d.category)));
+    return ["All", ...unique];
   }, []);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return items.filter((item) => {
+    return ALL_MENU_DISHES.filter((item) => {
       const catOk = category === "All" || item.category === category;
       const qOk =
         !q ||
-        item.name.toLowerCase().includes(q) ||
-        item.notes.toLowerCase().includes(q) ||
-        item.origin.toLowerCase().includes(q);
+        item.title.toLowerCase().includes(q) ||
+        item.description.toLowerCase().includes(q) ||
+        item.category.toLowerCase().includes(q) ||
+        item.notes.toLowerCase().includes(q);
       return catOk && qOk;
     });
-  }, [items, category, query]);
+  }, [category, query]);
 
   return (
     <div className="fd-page relative min-h-screen bg-transparent text-[var(--color-text)]">
@@ -48,44 +40,75 @@ export default function Menu() {
       <AmbientCanvas />
       <Navbar />
 
-      <main className="relative z-[2] mx-auto max-w-[1320px] px-8 pb-[6.5rem] pt-[8.5rem] md:px-16 md:pb-[7.5rem] md:pt-36">
-        <section>
-          <p className="m-0 flex items-center gap-3 text-[0.78rem] font-semibold uppercase tracking-[0.3em] text-[var(--color-primary)]">
-            <span className="tabular-nums opacity-[0.76]">MN</span>
+      <MenuHero />
+
+      <main className="relative z-[2] pb-[6.5rem] pt-16 md:pb-[7.5rem] md:pt-20">
+        <section className="mx-auto max-w-[1320px] px-6 text-center sm:px-10 md:px-16">
+          <motion.p
+            initial={prefersReduced ? false : { opacity: 0, y: 10 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.6 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="m-0 inline-flex items-center justify-center gap-3 text-[0.72rem] font-semibold uppercase tracking-[0.3em] text-[var(--color-primary)]"
+          >
             <span
-              className="inline-block h-px w-7 bg-[var(--color-primary-border)]"
+              className="inline-block h-px w-6 bg-[var(--color-primary-border)]"
               aria-hidden="true"
             />
-            <span>VEDACHAL Menu</span>
-          </p>
-          <h1 className="mt-4 font-serif text-[clamp(2.8rem,5.5vw,4.9rem)] font-light leading-[1.02] tracking-[-0.025em] text-[var(--color-text-strong)]">
-            Poured with{" "}
-            <span className="font-normal italic text-[var(--color-primary)]">
-              discipline
-            </span>
-            .
-          </h1>
-          <p className="mt-5 max-w-[42rem] text-[1rem] leading-[1.65] text-[var(--color-text-muted)]">
-            Every dish, pour, and pastry is crafted from ingredients documented in our archive. Powered by our modular menu service, ready for live backend sync.
-          </p>
+            <span>All Menu</span>
+            <span
+              className="inline-block h-px w-6 bg-[var(--color-primary-border)]"
+              aria-hidden="true"
+            />
+          </motion.p>
 
-          <div className="mt-10 flex flex-col gap-4 border-b border-[var(--color-border)] pb-6 min-[720px]:flex-row min-[720px]:items-center min-[720px]:justify-between">
-            <div className="relative w-full max-w-[400px]">
+          <motion.h2
+            initial={prefersReduced ? false : { opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.6 }}
+            transition={{ duration: 0.65, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+            className="mx-auto mt-3 font-serif text-[clamp(1.85rem,3.6vw,3.1rem)] font-light leading-[1.1] tracking-[-0.02em] text-[var(--color-text-strong)]"
+          >
+            Every course,{" "}
+            <motion.span
+              animate={
+                prefersReduced
+                  ? undefined
+                  : { opacity: [0.78, 1, 0.78] }
+              }
+              transition={{
+                duration: 4.5,
+                repeat: Infinity,
+                ease: "easeInOut",
+              }}
+              className="font-normal italic text-[var(--color-primary)]"
+            >
+              curated
+            </motion.span>{" "}
+            in motion.
+          </motion.h2>
+
+          <div className="mx-auto mt-8 flex max-w-[920px] flex-col items-center justify-center gap-3.5 border-b border-[var(--color-border)] pb-5 sm:flex-row">
+            <div className="relative w-full max-w-[360px]">
               <input
                 type="search"
-                placeholder="Search drinks, origins, or notes"
+                placeholder="Search dishes, courses, or notes"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 aria-label="Search menu"
-                className="w-full rounded-[var(--radius-pill)] border border-[var(--color-input-border)] bg-[var(--color-input-bg)] py-[0.72rem] pl-5 pr-12 text-[0.9rem] text-[var(--color-text)] outline-none placeholder:text-[var(--color-text-muted)] [transition:border-color_var(--transition-fast),box-shadow_var(--transition-fast),background-color_var(--transition-theme)] focus:border-[var(--color-primary)] focus:[box-shadow:0_0_0_3px_var(--color-focus-ring)]"
+                className="w-full rounded-[var(--radius-pill)] border border-[var(--color-input-border)] bg-[var(--color-input-bg)] py-[0.65rem] pl-5 pr-5 text-[0.88rem] text-[var(--color-text)] outline-none placeholder:text-[var(--color-text-muted)] [transition:border-color_var(--transition-fast),box-shadow_var(--transition-fast),background-color_var(--transition-theme)] focus:border-[var(--color-primary)] focus:[box-shadow:0_0_0_3px_var(--color-focus-ring)]"
               />
             </div>
-            <p className="m-0 text-[0.74rem] font-semibold uppercase tabular-nums tracking-[0.2em] text-[var(--color-text-muted)]">
-              {filtered.length} {filtered.length === 1 ? "selection" : "selections"}
+            <p className="m-0 shrink-0 text-[0.7rem] font-semibold uppercase tabular-nums tracking-[0.2em] text-[var(--color-text-muted)]">
+              {filtered.length} {filtered.length === 1 ? "dish" : "dishes"}
             </p>
           </div>
 
-          <div className="mt-6 flex flex-wrap gap-[0.55rem]" role="tablist" aria-label="Menu categories">
+          <div
+            className="mt-5 flex flex-wrap justify-center gap-[0.55rem]"
+            role="tablist"
+            aria-label="Menu categories"
+          >
             {categories.map((cat) => {
               const active = category === cat;
               return (
@@ -108,18 +131,8 @@ export default function Menu() {
           </div>
         </section>
 
-        <section className="mt-16">
-          {loading ? (
-            <p className="m-0 text-[0.74rem] font-semibold uppercase tabular-nums tracking-[0.2em] text-[var(--color-text-muted)]">
-              Loading menu...
-            </p>
-          ) : (
-            <div className="grid grid-cols-1 gap-[1.35rem] min-[680px]:grid-cols-2 min-[1080px]:grid-cols-3 min-[1080px]:gap-[1.6rem]">
-              {filtered.map((item) => (
-                <MenuCard key={item.id} item={item} onSelect={setSelected} />
-              ))}
-            </div>
-          )}
+        <section className="mx-auto mt-14 max-w-[1600px]">
+          <AllMenuRows items={filtered} onSelect={setSelected} />
         </section>
       </main>
 
@@ -133,11 +146,11 @@ export default function Menu() {
           <div
             style={{ "--card-tone": selected.tone }}
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[90vh] w-full max-w-[600px] overflow-y-auto rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[color-mix(in_srgb,var(--card-tone,var(--color-primary))_var(--color-card-tint-mix),var(--color-surface-elevated))] p-[clamp(1.5rem,4vw,2.5rem)] text-[var(--color-text)] [box-shadow:0_32px_80px_-24px_var(--color-shadow-modal)]"
+            className="max-h-[90vh] w-full max-w-[580px] overflow-y-auto rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[color-mix(in_srgb,var(--card-tone,var(--color-primary))_var(--color-card-tint-mix),var(--color-surface-elevated))] p-[clamp(1.5rem,4vw,2.5rem)] text-[var(--color-text)] [box-shadow:0_32px_80px_-24px_var(--color-shadow-modal)]"
           >
             <div className="flex items-center justify-between border-b border-[var(--color-border)] pb-4">
               <span className="text-[0.68rem] font-semibold uppercase tracking-[0.24em] text-[var(--color-primary)]">
-                {selected.code} · {selected.category}
+                {selected.category}
               </span>
               <button
                 type="button"
@@ -147,50 +160,38 @@ export default function Menu() {
                 [ Close ]
               </button>
             </div>
-            <h2 className="mb-6 mt-6 font-serif text-[clamp(2rem,4.5vw,2.8rem)] font-normal leading-[1.05] text-[var(--color-text-strong)]">
-              {selected.name}
+
+            <div className="my-6 flex justify-center">
+              <div className="h-44 w-44 overflow-hidden rounded-full border border-[var(--color-primary-border)] bg-[var(--color-surface-elevated)] [box-shadow:0_20px_44px_-20px_var(--color-shadow-strong)]">
+                <img
+                  src={selected.image}
+                  alt={selected.title}
+                  className="h-full w-full scale-[1.12] object-cover object-center"
+                />
+              </div>
+            </div>
+
+            <h2 className="mb-4 mt-0 text-center font-serif text-[clamp(1.9rem,4vw,2.6rem)] font-normal leading-[1.06] text-[var(--color-text-strong)]">
+              {selected.title}
             </h2>
-            <p className="m-0 max-w-[30rem] text-[1rem] leading-[1.6] text-[var(--color-text-secondary)]">
+            <p className="mx-auto my-0 max-w-[30rem] text-center text-[0.98rem] leading-[1.6] text-[var(--color-text-secondary)]">
               {selected.description}
             </p>
-            <dl className="m-0 mt-6 grid grid-cols-2 gap-5 border-t border-[var(--color-border)] pt-6">
+
+            <dl className="m-0 mt-6 grid grid-cols-1 gap-4 border-t border-[var(--color-border)] pt-5 sm:grid-cols-2">
               <div>
-                <dt className="mb-[0.3rem] text-[0.64rem] font-semibold uppercase tracking-[0.22em] text-[var(--color-text-muted)]">
-                  Origin
+                <dt className="mb-[0.25rem] text-[0.64rem] font-semibold uppercase tracking-[0.22em] text-[var(--color-text-muted)]">
+                  Presentation
                 </dt>
-                <dd className="m-0 text-[0.94rem] leading-[1.6] text-[var(--color-text-secondary)]">
-                  {selected.origin}
+                <dd className="m-0 text-[0.92rem] leading-[1.55] text-[var(--color-text-secondary)]">
+                  {selected.served}
                 </dd>
               </div>
               <div>
-                <dt className="mb-[0.3rem] text-[0.64rem] font-semibold uppercase tracking-[0.22em] text-[var(--color-text-muted)]">
-                  Price
-                </dt>
-                <dd className="m-0 text-[0.94rem] leading-[1.6] text-[var(--color-text-secondary)]">
-                  ₹ {selected.price}
-                </dd>
-              </div>
-              <div>
-                <dt className="mb-[0.3rem] text-[0.64rem] font-semibold uppercase tracking-[0.22em] text-[var(--color-text-muted)]">
-                  Served
-                </dt>
-                <dd className="m-0 text-[0.94rem] leading-[1.6] text-[var(--color-text-secondary)]">
-                  {selected.temp}
-                </dd>
-              </div>
-              <div>
-                <dt className="mb-[0.3rem] text-[0.64rem] font-semibold uppercase tracking-[0.22em] text-[var(--color-text-muted)]">
-                  Intensity
-                </dt>
-                <dd className="m-0 text-[0.94rem] leading-[1.6] text-[var(--color-text-secondary)]">
-                  {selected.intensity} / 5
-                </dd>
-              </div>
-              <div className="col-span-full">
-                <dt className="mb-[0.3rem] text-[0.64rem] font-semibold uppercase tracking-[0.22em] text-[var(--color-text-muted)]">
+                <dt className="mb-[0.25rem] text-[0.64rem] font-semibold uppercase tracking-[0.22em] text-[var(--color-text-muted)]">
                   Tasting Notes
                 </dt>
-                <dd className="m-0 text-[0.94rem] leading-[1.6] text-[var(--color-text-secondary)]">
+                <dd className="m-0 text-[0.92rem] leading-[1.55] text-[var(--color-text-secondary)]">
                   {selected.notes}
                 </dd>
               </div>

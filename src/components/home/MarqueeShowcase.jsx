@@ -104,9 +104,10 @@ const SHOWCASE_SLIDES = [
   },
 ];
 
-const SLIDE_DURATION_MS = 5000;
-const CROSSFADE_S = 0.85;
+const SLIDE_DURATION_MS = 4600;
+const SLIDE_TRANSITION_S = 0.85;
 const SWIPE_THRESHOLD_PX = 40;
+const CARD_STEP_PERCENT = 76; // 1 complete card (~74% + gap) + ~25% of next card peeking
 
 function pad2(n) {
   return String(n).padStart(2, "0");
@@ -521,13 +522,13 @@ function ProductShowcaseCard() {
       <div className="mb-4 flex items-center justify-between px-1">
         <div className="flex items-center gap-2.5">
           <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-primary)]" />
-          <span className="text-[0.65rem] font-semibold uppercase tracking-[0.26em] text-[var(--color-foreground)]/60">
+          <span className="text-[0.65rem] font-semibold uppercase tracking-[0.26em] text-[var(--color-text-muted)]">
             Curated Selection
           </span>
         </div>
 
         <div className="flex items-center gap-3">
-          <span className="text-[0.68rem] font-semibold tabular-nums tracking-[0.2em] text-[var(--color-foreground)]/50">
+          <span className="text-[0.68rem] font-semibold tabular-nums tracking-[0.2em] text-[var(--color-text-muted)]">
             <span className="text-[var(--color-primary)]">{pad2(index + 1)}</span>
             <span className="mx-1 opacity-40">/</span>
             <span>{pad2(total)}</span>
@@ -537,7 +538,7 @@ function ProductShowcaseCard() {
               type="button"
               onClick={goPrev}
               aria-label="Previous showcase slide"
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-surface,transparent)] text-[var(--color-foreground)]/80 [transition:border-color_0.25s_ease,background-color_0.25s_ease,color_0.25s_ease] hover:border-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-white active:scale-95"
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] [transition:border-color_0.25s_ease,background-color_0.25s_ease,color_0.25s_ease] hover:border-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-[var(--color-primary-contrast)] active:scale-95"
             >
               <ChevronLeft size={14} strokeWidth={1.8} aria-hidden="true" />
             </button>
@@ -545,7 +546,7 @@ function ProductShowcaseCard() {
               type="button"
               onClick={goNext}
               aria-label="Next showcase slide"
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-surface,transparent)] text-[var(--color-foreground)]/80 [transition:border-color_0.25s_ease,background-color_0.25s_ease,color_0.25s_ease] hover:border-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-white active:scale-95"
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] [transition:border-color_0.25s_ease,background-color_0.25s_ease,color_0.25s_ease] hover:border-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-[var(--color-primary-contrast)] active:scale-95"
             >
               <ChevronRight size={14} strokeWidth={1.8} aria-hidden="true" />
             </button>
@@ -620,20 +621,12 @@ function ProductShowcaseCard() {
                 </div>
 
                 {/* 25% Clean Editorial Text Section */}
-                <div className="relative flex h-[25%] flex-col justify-between overflow-hidden px-5 py-4 sm:px-6 sm:py-5">
-                  {/* Oversized subtle watermark number */}
-                  {/* <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -bottom-3 right-3 select-none font-serif text-[4.25rem] leading-none text-[var(--color-foreground)]/[0.06]"
-                  >
-                    {pad2((idx % total) + 1)}
-                  </span> */}
-
+                <div className="relative flex h-[25%] flex-col justify-between overflow-hidden bg-[var(--color-surface-elevated)] px-5 py-4 sm:px-6 sm:py-5">
                   <div className="relative z-10 min-w-0">
-                    <h3 className="m-0 truncate font-serif text-[clamp(1.25rem,2vw,1.65rem)] font-normal leading-tight tracking-[-0.01em] text-[var(--color-foreground)]">
+                    <h3 className="m-0 truncate font-serif text-[clamp(1.25rem,2vw,1.65rem)] font-normal leading-tight tracking-[-0.01em] text-[var(--color-text-strong)]">
                       {s.title}
                     </h3>
-                    <p className="mb-0 mt-1 line-clamp-2 text-[0.8rem] font-light leading-[1.45] text-[var(--color-foreground)]/65">
+                    <p className="mb-0 mt-1 line-clamp-2 text-[0.8rem] font-light leading-[1.45] text-[var(--color-text-muted)]">
                       {s.description}
                     </p>
                   </div>
